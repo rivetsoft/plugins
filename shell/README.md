@@ -4,32 +4,25 @@
 `rivet-shell plugin available`. The website's [Plugins page](https://rivetsoft.org/plugins/)
 reads it too.
 
-A plugin is listed once. After that, its author publishes updates themselves, by changing the
-release file the listing points to, and the list doesn't change. How to write a plugin is in
-[Plugins and hooks](https://rivetsoft.org/docs/shell/plugins/). Disk Space and 1Password,
-which come with the shell, are small ones to copy:
+Every version of every plugin here is pinned: the list names its download and the download's
+SHA-256, and the shell installs nothing from it but those. Rivetsoft reviews and approves each new plugin and
+each update before it's added. How to write a plugin is in
+[Plugins and hooks](https://rivetsoft.org/docs/shell/plugins/). Disk Space and 1Password, which
+come with the shell, are small ones to copy:
 [disk](https://github.com/rivetsoft/apps/tree/main/apps/rivet-shell/data/plugins/disk) and
 [1password](https://github.com/rivetsoft/apps/tree/main/apps/rivet-shell/data/plugins/1password).
 
-## 1. A release file
+## 1. A release
 
-A small JSON file at an `https` address that doesn't change, such as `release.json` on your
-repository's main branch. It names the current version:
+Publish the plugin as a `.tar.gz` at an `https` address that won't change, such as a file on
+your repository's GitHub release. It holds the plugin's folder (or its files at the top), with
+`plugin.conf` in it, and is at most 32 MB. Links inside it may only point inside the plugin's own
+folder. Its checksum is what `sha256sum` prints:
 
-```json
-{
-  "version": "1.0",
-  "download": "https://github.com/you/rivet-weather/releases/download/v1.0/weather-1.0.tar.gz",
-  "sha256": "the archive's SHA-256, as sha256sum prints it"
-}
+```sh
+tar -czf weather-1.0.tar.gz weather/
+sha256sum weather-1.0.tar.gz
 ```
-
-- `version`: the same text as `version=` in the plugin's `plugin.conf`, at most 40 characters.
-  The shell offers an update when the two differ.
-- `download`: an `https` address of a `.tar.gz` of at most 32 MB, holding the plugin's folder
-  (or its files at the top), with `plugin.conf` in it. Links inside it may only point inside the
-  plugin's own folder.
-- `sha256`: the archive's checksum. The shell refuses a download that doesn't match it.
 
 ## 2. A listing
 
@@ -42,7 +35,14 @@ Add your plugin to `registry.json` in a pull request:
   "description": "Today's forecast on the panel, and the week in its menu.",
   "author": "Your Name",
   "homepage": "https://github.com/you/rivet-weather",
-  "release": "https://raw.githubusercontent.com/you/rivet-weather/main/release.json"
+  "license": "MIT",
+  "releases": [
+    {
+      "version": "1.0",
+      "download": "https://github.com/you/rivet-weather/releases/download/v1.0/weather-1.0.tar.gz",
+      "sha256": "the archive's SHA-256, as sha256sum prints it"
+    }
+  ]
 }
 ```
 
@@ -53,9 +53,24 @@ Add your plugin to `registry.json` in a pull request:
   what the plugin does.
 - `author`: you, or your project.
 - `homepage`: an `https` address where the plugin's source can be read.
-- `release`: your release file's `https` address.
+- `license`: an open-source license, as its [SPDX id](https://spdx.org/licenses/) (`MIT`,
+  `GPL-3.0-or-later`, `MIT OR Apache-2.0`). The check lists the ones it takes.
+- `releases`: the versions, newest first. Each has:
+  - `version`: the same text as `version=` in the archive's `plugin.conf`, at most 40
+    characters.
+  - `download`: the archive's `https` address.
+  - `sha256`: its checksum. The shell refuses a download that doesn't match it.
+  - `min_version` (optional): the oldest Rivet Shell it runs on, such as `"0.7.0"`. A shell
+    older than that installs the newest release it can run instead.
 
-All six are required, and a listing has nothing else.
+All of these are required except `min_version`, and a listing has nothing else.
+
+## Updating
+
+Publish the new archive, then open a pull request that adds its release at the top of your
+listing's `releases`. Once it's approved and merged, people who have the plugin see Update in
+Settings. Leave the older releases in the list: shells too old for the new one keep installing
+the newest one they can run.
 
 ## Trying it first
 
@@ -72,19 +87,43 @@ From a checkout of this repository, the check the pull request runs works on tha
 node scripts/check-shell.mjs --local ./my-registry.json
 ```
 
-## Updating
+## Revoked plugins
 
-Publish the new archive and change your release file. People who have the plugin see Update in
-Settings. Nobody at Rivetsoft reads an update before it reaches people, which is why third-party
-plugins carry a warning in the shell and stay off until they're turned on.
+`revoked.json` lists plugins that must stop running, with why:
+
+```json
+{
+  "revoked": [
+    { "id": "weather", "versions": ["1.0"], "reason": "It sent your location to an address it didn't name." }
+  ]
+}
+```
+
+Leave `versions` out to revoke every version. Rivet Shell 0.7 and later check this file shortly after starting and every six hours. A
+revoked version is never offered, and where it's installed the shell turns it off, keeps it off
+and shows the reason in Settings. Rivetsoft adds an entry when a release does something the
+review would have refused; an author can ask for one too.
 
 ## The check
 
 Every pull request, every change to main, and once a week, `scripts/check-shell.mjs` checks
-each listing as Rivet Shell reads it, then fetches its release file and download: the checksum
-must match, the archive must hold a `plugin.conf` with an `exec=` line, and its `version=`
-must be the release file's. A listing that fails the weekly check is fixed by its author or taken
-out of the list.
+each listing as Rivet Shell reads it, then fetches every release's download: the checksum must
+match, the archive must hold a `plugin.conf` with an `exec=` line, and its `version=` must be the
+release's. On a pull request, the job's summary lists what it adds. A listing that fails the
+weekly check is fixed by its author or taken out of the list.
 
-Rivet Shell 0.6.0 and earlier read an older copy of the list, in rivetsoft/apps, that no longer
-changes. Plugins listed here show in the versions after it.
+## Older shells
+
+Rivet Shell 0.6.0 and earlier read an older form of the list, in
+[rivetsoft/apps](https://github.com/rivetsoft/apps/blob/main/plugins/registry.json), whose
+releases come from a release file. `v1/` is made from `registry.json` for them: for each
+listing, the newest release that isn't revoked and runs on 0.6.0, pinned in a release file here.
+Those shells don't read `revoked.json`: a revoked version just stops being offered to them.
+Don't edit it by hand; after changing the list or `revoked.json`, run:
+
+```sh
+node scripts/check-shell.mjs --write-v1
+```
+
+rivetsoft/apps' `plugins/registry.json` is a copy of `v1/registry.json`, and the weekly check
+says when the two differ.

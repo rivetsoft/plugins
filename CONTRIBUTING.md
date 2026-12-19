@@ -1,21 +1,31 @@
 # Contributing
 
 This repository holds the lists the Rivet apps read their plugins from. Pull requests that add,
-change or remove a listing are welcome. For a bug in an app, or a change to how plugins work,
+update or remove a listing are welcome. For a bug in an app, or a change to how plugins work,
 open an issue on [rivetsoft/apps](https://github.com/rivetsoft/apps/issues) instead.
 
-## Adding a listing
+## Adding a plugin
 
 1. Follow the README in the app's folder: [Rivet Shell](shell/README.md).
 2. One plugin per pull request, so each is reviewed on its own.
-3. Fill in the pull request template. The check has to pass before anyone reviews it.
+3. Fill in the pull request template. The check has to pass before the review starts.
 
-## What we review
+## Updating one
 
-A listing says who a plugin is by and where its source is. It doesn't say anyone at Rivetsoft read
-every version, so we look at the first one, and at the author:
+Add the new release at the top of your listing's `releases`, in a pull request from the same
+GitHub account that added the listing (or one we can tell is theirs). Fill in the template's
+update part: what changed since the last release, and what it reaches that it didn't before.
 
-- The source is readable at the homepage, and the download is built from it.
+## How a pull request is reviewed
+
+Plugins run as the person who installs them, with their files and their network, so every new
+plugin and every update is reviewed by Rivetsoft and approved before it's merged. Nothing reaches
+people until then. We read the source at the homepage, and for an update, what changed since the
+release before it:
+
+- The source is readable at the homepage, under the license the listing names, and the download
+  is built from it.
+- The license is an open-source one (the check lists the ones it takes).
 - The plugin does what its description says, and nothing it doesn't say: no hidden network
   calls, nothing sent anywhere the person didn't ask for, nothing installed outside the plugin's
   own folder.
@@ -24,19 +34,21 @@ every version, so we look at the first one, and at the author:
   does in the 1Password plugin.
 - Its name and description are plain and true, in the words the shell uses elsewhere.
 
-## Changing or removing a listing
+The list shows no ratings or download counts.
 
-- Its author changes the listing (a new homepage, a new release address) with a pull request
-  from the same GitHub account that added it, or one we can tell is theirs.
+## Removing or revoking
+
 - An author can take their listing out at any time.
-- We take a listing out when its release file or download stays broken, or when a release does
-  something the review above would have refused. We say why in the pull request that removes it.
+- We take a listing out when its download stays broken, and say why in the pull request.
+- When a release does something the review would have refused, we add it to the app's
+  `revoked.json` with the reason. The app then turns that version off wherever it's installed and
+  shows the reason. We say why in the pull request.
 
 ## Changes to the check
 
-`scripts/check-shell.mjs` follows Rivet Shell's own rules (`apps/rivet-shell/src/plugin_store.rs`
+`scripts/lib/shell.mjs` follows Rivet Shell's own rules (`apps/rivet-shell/src/plugin_store.rs`
 in rivetsoft/apps) and the website's (`src/data/plugin-model.ts` in rivetsoft/rivetsoft.github.io).
-When one of those changes, change the check with it.
+When one of those changes, change the check with it, and its tests (`node --test scripts/shell.test.mjs`).
 
 ## License
 

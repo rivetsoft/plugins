@@ -1,184 +1,152 @@
 #!/usr/bin/env node
-// Checks Rivet Shell's plugin list (shell/registry.json) with the rules the shell and the website
-// use, and a little stricter: a listing either would quietly leave out fails here instead.
+// Checks Rivet Shell's plugin list (shell/registry.json), its revocations (shell/revoked.json) and
+// the copy for older shells (shell/v1/), with the rules the shell and the website use, and a little
+// stricter: a listing either would quietly leave out fails here instead.
 //
-//   node scripts/check-shell.mjs                       shell/registry.json, and every release file
-//   node scripts/check-shell.mjs --offline             the list alone, without the network
+//   node scripts/check-shell.mjs                       everything, and every release's download
+//   node scripts/check-shell.mjs --offline             the files alone, without the network
 //   node scripts/check-shell.mjs --local my-list.json  a list of your own; it may use file:// addresses
+//   node scripts/check-shell.mjs --write-v1            write shell/v1/ from the list
+//   node scripts/check-shell.mjs --mirror              also compare rivetsoft/apps' plugins/registry.json with shell/v1
 //
-// The rules come from rivetsoft/apps apps/rivet-shell/src/plugin_store.rs (parse, parse_release,
-// install) and the website's src/data/plugin-model.ts. Change them together.
+// The rules are in scripts/lib/shell.mjs.
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { bytes, checkArchive, checkList, checkRevoked, revoked, v1Files } from "./lib/shell.mjs";
 
 const args = process.argv.slice(2);
 const offline = args.includes("--offline");
+const writeV1 = args.includes("--write-v1");
+const mirror = args.includes("--mirror");
 const localAt = args.indexOf("--local");
 const local = localAt >= 0;
-const file = local ? args[localAt + 1] : fileURLToPath(new URL("../shell/registry.json", import.meta.url));
-const shown = local ? file : "shell/registry.json";
+const root = fileURLToPath(new URL("..", import.meta.url));
+const file = local ? args[localAt + 1] : join(root, "shell/registry.json");
 if (!file) {
   console.error("--local needs the list's file");
   process.exit(2);
 }
+const shown = local ? file : "shell/registry.json";
+const revokedFile = join(dirname(file), "revoked.json");
+const v1Dir = join(root, "shell/v1");
 
-const KEYS = ["id", "name", "description", "author", "homepage", "release"];
-const MAX_BYTES = 33554432;
 const problems = [];
 const fail = (where, what) => problems.push(`${where}: ${what}`);
 
-const validId = (id) => /^[a-z0-9][a-z0-9_-]{0,39}$/.test(id);
-const addressOk = (url) => url.startsWith("https://") || (local && url.startsWith("file://"));
-const text = (row, key) => (typeof row?.[key] === "string" ? row[key].trim() : "");
+function readJson(path, name) {
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    console.error(`${name} isn't readable JSON: ${error.message}`);
+    process.exit(1);
+  }
+}
 
-/** The ids of the plugins that come with Rivet Shell: a listing can't take one of them. */
+const list = readJson(file, shown);
+const listProblems = checkList(list, { local });
+if (listProblems.length) {
+  console.error(listProblems.join("\n"));
+  process.exit(1);
+}
+let revokedRows = [];
+if (existsSync(revokedFile) || !local) {
+  const doc = readJson(revokedFile, local ? revokedFile : "shell/revoked.json");
+  const bad = checkRevoked(doc);
+  if (bad.length) {
+    console.error(bad.join("\n"));
+    process.exit(1);
+  }
+  revokedRows = doc.revoked;
+}
+
+if (!local) {
+  const want = v1Files(list, revokedRows);
+  if (writeV1) {
+    rmSync(v1Dir, { recursive: true, force: true });
+    mkdirSync(v1Dir, { recursive: true });
+    for (const [name, body] of Object.entries(want)) writeFileSync(join(v1Dir, name), body);
+    console.log(`shell/v1: ${Object.keys(want).length - 1} listing(s) written`);
+    process.exit(0);
+  }
+  const have = existsSync(v1Dir) ? readdirSync(v1Dir) : [];
+  const stale = have.filter((name) => !(name in want)).concat(Object.keys(want).filter((name) => !have.includes(name) || readFileSync(join(v1Dir, name), "utf8") !== want[name]));
+  if (stale.length) fail("shell/v1", `out of date (${stale.join(", ")}): run node scripts/check-shell.mjs --write-v1 and commit it`);
+}
+
+/** Bundled plugin ids: a listing can't take one of them. */
 async function bundledIds() {
   const headers = { Accept: "application/vnd.github+json", "User-Agent": "rivet-plugins-check" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const response = await fetch("https://api.github.com/repos/rivetsoft/apps/contents/apps/rivet-shell/data/plugins", {
-    headers,
-    signal: AbortSignal.timeout(30_000),
-  });
+  const response = await fetch("https://api.github.com/repos/rivetsoft/apps/contents/apps/rivet-shell/data/plugins", { headers, signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`couldn't read Rivet Shell's own plugins (GitHub HTTP ${response.status})`);
   return new Set((await response.json()).filter((entry) => entry.type === "dir").map((entry) => entry.name));
 }
 
-async function bytes(url) {
-  if (url.startsWith("file://")) return readFileSync(fileURLToPath(url));
-  const response = await fetch(url, { signal: AbortSignal.timeout(120_000) });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const body = Buffer.from(await response.arrayBuffer());
-  if (body.length > MAX_BYTES) throw new Error(`bigger than ${MAX_BYTES} bytes, the most Rivet Shell downloads`);
-  return body;
-}
-
-/** The release file's version, download and checksum, as the shell reads them. */
-function readRelease(raw) {
-  const version = text(raw, "version");
-  const download = text(raw, "download");
-  const sha256 = text(raw, "sha256").toLowerCase();
-  const errors = [];
-  if (version === "" || version.length > 40) errors.push("version must be set, at most 40 characters");
-  if (!addressOk(download)) errors.push("download must be an https address");
-  if (!/^[0-9a-f]{64}$/.test(sha256)) errors.push("sha256 must be the archive's SHA-256, 64 hex digits");
-  return { version, download, sha256, errors };
-}
-
-/** plugin.conf's key=value lines, # comments skipped. */
-function readConf(conf) {
-  const found = {};
-  for (const line of conf.split("\n")) {
-    const trimmed = line.trim();
-    const at = trimmed.indexOf("=");
-    if (trimmed.startsWith("#") || at < 1) continue;
-    found[trimmed.slice(0, at).trim()] = trimmed.slice(at + 1).trim();
-  }
-  return found;
-}
-
-/** Unpack the archive as the shell does, and return its plugin.conf, or throw why the shell would refuse it. */
-function checkArchive(archive) {
-  const dir = mkdtempSync(join(tmpdir(), "rivet-plugin-"));
-  try {
-    const path = join(dir, "download.tar.gz");
-    writeFileSync(path, archive);
-    let names;
-    try {
-      names = execFileSync("tar", ["-tzf", path], { encoding: "utf8" }).split("\n").filter(Boolean);
-    } catch {
-      throw new Error("the download isn't a .tar.gz");
-    }
-    if (names.length === 0) throw new Error("the archive is empty");
-    if (names.some((name) => name.startsWith("/") || name.split("/").includes(".."))) throw new Error("the archive has a path that reaches outside its folder");
-    const unpacked = join(dir, "unpacked");
-    execFileSync("mkdir", [unpacked]);
-    execFileSync("tar", ["-xzf", path, "-C", unpacked, "--no-same-owner", "--no-same-permissions"]);
-    const top = names.filter((name) => /^(\.\/)?plugin\.conf$/.test(name));
-    const inner = names.filter((name) => /^(\.\/)?[^/]+\/plugin\.conf$/.test(name));
-    const conf = top.length ? join(unpacked, "plugin.conf") : inner.length ? join(unpacked, inner[0]) : null;
-    if (!conf) throw new Error("the archive has no plugin.conf, at its top or in one folder");
-    const links = execFileSync("find", [join(conf, ".."), "-type", "l", "-printf", "%l\\n"], { encoding: "utf8" }).split("\n").filter(Boolean);
-    if (links.some((target) => target.startsWith("/") || target.split("/").includes(".."))) throw new Error("the plugin has a link to somewhere outside its own folder");
-    return readConf(readFileSync(conf, "utf8"));
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
-
-let list;
-try {
-  list = JSON.parse(readFileSync(file, "utf8"));
-} catch (error) {
-  console.error(`${shown} isn't readable JSON: ${error.message}`);
-  process.exit(1);
-}
-const rows = list?.plugins;
-if (!Array.isArray(rows) || Object.keys(list).some((key) => key !== "plugins")) {
-  console.error(`${shown} must be one object with a "plugins" array, and nothing else`);
-  process.exit(1);
-}
-
-const seen = new Set();
-const good = [];
-rows.forEach((row, index) => {
-  const where = `plugins[${index}]${typeof row?.id === "string" ? ` (${row.id})` : ""}`;
-  if (!row || typeof row !== "object" || Array.isArray(row)) return fail(where, "a listing is an object");
-  for (const key of Object.keys(row)) if (!KEYS.includes(key)) fail(where, `unknown field "${key}"; a listing has ${KEYS.join(", ")}`);
-  for (const key of KEYS) if (typeof row[key] !== "string" || row[key].trim() === "") fail(where, `${key} is required`);
-  const id = text(row, "id");
-  if (id && !validId(id)) fail(where, "id is the folder it's installed as: small letters, digits, - and _, starting with a letter or digit, at most 40");
-  if (seen.has(id)) fail(where, "id is listed twice");
-  seen.add(id);
-  const homepage = text(row, "homepage");
-  if (homepage && !homepage.startsWith("https://")) fail(where, "homepage must be an https address");
-  const release = text(row, "release");
-  if (release && !addressOk(release)) fail(where, "release must be an https address");
-  good.push({ where, row });
-});
-
-if (!offline && rows.length > 0) {
+if (!offline && list.plugins.length > 0) {
   let bundled = new Set();
   try {
     bundled = await bundledIds();
   } catch (error) {
     fail(shown, error.message);
   }
-  for (const { where, row } of good) {
-    const id = text(row, "id");
-    if (bundled.has(id)) fail(where, "id is taken by a plugin that comes with Rivet Shell");
-    const releaseUrl = text(row, "release");
-    if (!addressOk(releaseUrl)) continue;
-    let release;
-    try {
-      release = readRelease(JSON.parse((await bytes(releaseUrl)).toString("utf8")));
-    } catch (error) {
-      fail(where, `release file ${releaseUrl} isn't readable: ${error.message}`);
-      continue;
-    }
-    if (release.errors.length) {
-      for (const error of release.errors) fail(where, `release file: ${error}`);
-      continue;
-    }
-    try {
-      const archive = await bytes(release.download);
-      const sum = createHash("sha256").update(archive).digest("hex");
-      if (sum !== release.sha256) throw new Error(`its SHA-256 is ${sum}, not the release file's ${release.sha256}`);
-      const conf = checkArchive(archive);
-      if (!conf.exec) throw new Error("its plugin.conf has no exec= line");
-      if ((conf.version ?? "") !== release.version) throw new Error(`its plugin.conf says version=${conf.version ?? ""}, the release file ${release.version}; Rivet Shell would offer it as an update forever`);
-      console.log(`ok ${id} ${release.version}`);
-    } catch (error) {
-      fail(where, `download ${release.download}: ${error.message}`);
+  for (const [index, row] of list.plugins.entries()) {
+    const where = `plugins[${index}] (${row.id})`;
+    if (bundled.has(row.id)) fail(where, "id is taken by a plugin that comes with Rivet Shell");
+    for (const [ri, release] of row.releases.entries()) {
+      const at = `${where} releases[${ri}] ${release.version}`;
+      try {
+        const archive = await bytes(release.download.trim());
+        const sum = createHash("sha256").update(archive).digest("hex");
+        if (sum !== release.sha256.trim().toLowerCase()) throw new Error(`its SHA-256 is ${sum}, not the listing's ${release.sha256}`);
+        const conf = checkArchive(archive);
+        if (!conf.exec) throw new Error("its plugin.conf has no exec= line");
+        if ((conf.version ?? "") !== release.version.trim()) throw new Error(`its plugin.conf says version=${conf.version ?? ""}, the listing ${release.version}; Rivet Shell would offer it as an update forever`);
+        console.log(`ok ${row.id} ${release.version}${revoked(revokedRows, row.id, release.version) ? " (revoked)" : ""}`);
+      } catch (error) {
+        fail(at, `download ${release.download}: ${error.message}`);
+      }
     }
   }
+}
+
+if (mirror && !offline) {
+  const url = "https://raw.githubusercontent.com/rivetsoft/apps/main/plugins/registry.json";
+  try {
+    const theirs = JSON.stringify(JSON.parse((await bytes(url)).toString("utf8")));
+    const ours = JSON.stringify(JSON.parse(readFileSync(join(v1Dir, "registry.json"), "utf8")));
+    if (theirs !== ours) fail("rivetsoft/apps plugins/registry.json", "differs from shell/v1/registry.json: copy it there in a pull request on rivetsoft/apps, for Rivet Shell 0.6.0 and earlier");
+    else console.log("ok rivetsoft/apps plugins/registry.json matches shell/v1/registry.json");
+  } catch (error) {
+    fail(url, `isn't readable: ${error.message}`);
+  }
+}
+
+// On a pull request: what it adds, for whoever reviews it.
+if (!local && process.env.GITHUB_BASE_REF && process.env.GITHUB_STEP_SUMMARY) {
+  let before = { plugins: [] };
+  try {
+    before = JSON.parse(execFileSync("git", ["show", `origin/${process.env.GITHUB_BASE_REF}:shell/registry.json`], { encoding: "utf8", cwd: root }));
+  } catch {}
+  const old = new Map((before.plugins ?? []).map((row) => [row.id, row]));
+  const lines = [];
+  for (const row of list.plugins) {
+    const was = old.get(row.id);
+    const oldVersions = new Set((was?.releases ?? []).map((r) => r.version));
+    const added = row.releases.filter((r) => !oldVersions.has(r.version));
+    if (!was) lines.push(`- **New plugin: ${row.name}** (\`${row.id}\`) by ${row.author}, ${row.license}. Source: ${row.homepage}`);
+    for (const r of added) lines.push(`  - ${was ? `**${row.id}**: new release` : "release"} ${r.version}${r.min_version ? ` (Rivet Shell ${r.min_version} or later)` : ""}: ${r.download}`);
+    for (const key of ["name", "description", "author", "homepage", "license"]) if (was && was[key] !== row[key]) lines.push(`- **${row.id}**: ${key} changes from "${was[key]}" to "${row[key]}"`);
+    old.delete(row.id);
+  }
+  for (const id of old.keys()) lines.push(`- **${id}** is taken out of the list`);
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## What this changes\n\n${lines.length ? lines.join("\n") : "No listing changes."}\n\n${problems.length ? `## Problems\n\n${problems.map((p) => `- ${p}`).join("\n")}\n` : ""}`);
 }
 
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${shown}: ${rows.length} listing${rows.length === 1 ? "" : "s"}, all good${offline ? " (release files not read)" : ""}`);
+console.log(`${shown}: ${list.plugins.length} listing${list.plugins.length === 1 ? "" : "s"}, ${revokedRows.length} revoked, all good${offline ? " (downloads not read)" : ""}`);
