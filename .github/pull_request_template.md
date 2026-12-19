@@ -1,23 +1,30 @@
-<!-- Adding a plugin? Fill this in. For anything else, say what changes and why, and delete the rest. -->
+<!-- Adding or updating a plugin? Fill in the part that fits and delete the other. For anything else, say what changes and why, and delete both. -->
 
-## Plugin
+## A new plugin
 
 - App: Rivet Shell
 - Id:
 - Homepage:
-- Release file:
+- License:
 
-## What it does
+### What it does
 
 <!-- A few sentences, and a screenshot of it on the panel or in the launcher if it shows there. -->
 
-## What it reaches
+### What it reaches
 
-<!-- Programs it runs, addresses it connects to, files it reads or writes outside its folder. "Nothing" is a fine answer. -->
+<!-- Programs it runs, addresses it connects to, files it reads or writes outside its folder, the clipboard, secrets. "Nothing" is a fine answer. -->
+
+## An update
+
+- Id:
+- From version: … to version: …
+- What changed: <!-- a link to the diff between the two releases, and a sentence or two -->
+- Anything it reaches now that it didn't before:
 
 ## Checklist
 
 - [ ] I made this plugin, or I'm listing it for the people who did.
-- [ ] Its source is readable at the homepage, and the download is built from it.
-- [ ] `node scripts/check-shell.mjs` passes.
-- [ ] I installed it from my release file with `RIVET_SHELL_REGISTRY=./my-registry.json rivet-shell plugin install ID`, turned it on and used it.
+- [ ] Its source is readable at the homepage, under the license named, and the download is built from it.
+- [ ] `node scripts/check-shell.mjs` passes, and I didn't edit `shell/v1/` by hand (`--write-v1` makes it).
+- [ ] I installed this release from a list of my own (`RIVET_SHELL_REGISTRY=./my-registry.json rivet-shell plugin install ID`), turned it on and used it.

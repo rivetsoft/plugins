@@ -1,7 +1,8 @@
 name: Check
 
-# Checks every list on each pull request, on main, and once a week, so a listing whose release
-# file or download has gone missing shows up even when nobody changed the list.
+# Checks every list on each pull request, on main, and once a week, so a listing whose download
+# has gone missing shows up even when nobody changed the list. On a pull request, the job's
+# summary lists what it adds, for the review.
 on:
   pull_request:
   push:
@@ -23,7 +24,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check shell/registry.json
-        run: node scripts/check-shell.mjs
+      - name: Fetch the base branch, to list what the pull request changes
+        if: github.event_name == 'pull_request'
+        run: git fetch --depth=1 origin "${{ github.base_ref }}"
+      - name: Test the check
+        run: node --test scripts/
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check shell/
+        run: node scripts/check-shell.mjs ${{ github.event_name == 'schedule' && '--mirror' || '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
