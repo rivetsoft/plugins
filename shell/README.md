@@ -5,7 +5,7 @@
 reads it too.
 
 Every version of every plugin here is pinned: the list names its download and the download's
-SHA-256, and the shell installs nothing else. Rivetsoft reviews and approves each new plugin and
+SHA-256, and the shell installs nothing from it but those. Rivetsoft reviews and approves each new plugin and
 each update before it's added. How to write a plugin is in
 [Plugins and hooks](https://rivetsoft.org/docs/shell/plugins/). Disk Space and 1Password, which
 come with the shell, are small ones to copy:
@@ -99,7 +99,7 @@ node scripts/check-shell.mjs --local ./my-registry.json
 }
 ```
 
-Leave `versions` out to revoke every version. Rivet Shell checks this file now and then. A
+Leave `versions` out to revoke every version. Rivet Shell 0.7 and later check this file shortly after starting and every six hours. A
 revoked version is never offered, and where it's installed the shell turns it off, keeps it off
 and shows the reason in Settings. Rivetsoft adds an entry when a release does something the
 review would have refused; an author can ask for one too.
@@ -118,6 +118,7 @@ Rivet Shell 0.6.0 and earlier read an older form of the list, in
 [rivetsoft/apps](https://github.com/rivetsoft/apps/blob/main/plugins/registry.json), whose
 releases come from a release file. `v1/` is made from `registry.json` for them: for each
 listing, the newest release that isn't revoked and runs on 0.6.0, pinned in a release file here.
+Those shells don't read `revoked.json`: a revoked version just stops being offered to them.
 Don't edit it by hand; after changing the list or `revoked.json`, run:
 
 ```sh
