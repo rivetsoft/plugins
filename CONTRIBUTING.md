@@ -48,7 +48,7 @@ The list shows no ratings or download counts.
 
 `scripts/lib/shell.mjs` follows Rivet Shell's own rules (`apps/rivet-shell/src/plugin_store.rs`
 in rivetsoft/apps) and the website's (`src/data/plugin-model.ts` in rivetsoft/rivetsoft.github.io).
-When one of those changes, change the check with it, and its tests (`node --test scripts/`).
+When one of those changes, change the check with it, and its tests (`node --test scripts/shell.test.mjs`).
 
 ## License
 

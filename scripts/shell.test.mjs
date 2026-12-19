@@ -1,4 +1,4 @@
-// node --test scripts/
+// node --test scripts/shell.test.mjs
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";

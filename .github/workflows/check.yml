@@ -28,7 +28,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: git fetch --depth=1 origin "${{ github.base_ref }}"
       - name: Test the check
-        run: node --test scripts/
+        run: node --test scripts/shell.test.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Check shell/
