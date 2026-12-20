@@ -4,10 +4,16 @@
       "id": "1password",
       "name": "1Password",
       "description": "Find 1Password items in the launcher (@1p); choosing one copies its password.",
-      "author": "ulinaaron",
+      "author": "Rivetsoft",
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/1password",
       "license": "MIT OR Apache-2.0",
       "releases": [
+        {
+          "version": "0.1.1",
+          "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/1password-0.1.1.tar.gz",
+          "sha256": "9cc067a645392abeb7a1651595569758cbeb51eb5f7fd94bb67e7e35304bbc33",
+          "min_version": "0.7.0"
+        },
         {
           "version": "0.1.0",
           "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/1password-0.1.0.tar.gz",
