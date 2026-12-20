@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { test } from "node:test";
-import { checkArchive, checkList, checkRevoked, compareVersions, licenseOk, revoked, v1Files } from "./lib/shell.mjs";
+import { OFFICIAL_HOME, checkArchive, checkList, checkRevoked, compareVersions, isOfficial, licenseOk, revoked, v1Files } from "./lib/shell.mjs";
 
 const SUM = "a".repeat(64);
 const listing = (over = {}) => ({
@@ -56,6 +56,19 @@ test("v1 listings and bad releases fail", () => {
   assert.deepEqual(checkList({ plugins: [listing({ releases: [{ version: "1.0", download: "file:///tmp/x.tar.gz", sha256: SUM }] })] }, { local: true }), []);
 });
 
+test("requires names the app a plugin needs", () => {
+  assert.deepEqual(checkList({ plugins: [listing({ requires: { program: "rivet-ftp", name: "Rivet FTP" } })] }), []);
+  assert.match(checkList({ plugins: [listing({ requires: "rivet-ftp" })] }).join("\n"), /requires is the app/);
+  assert.match(checkList({ plugins: [listing({ requires: { program: "/usr/bin/rivet-ftp", name: "Rivet FTP" } })] }).join("\n"), /requires is the app/);
+  assert.match(checkList({ plugins: [listing({ requires: { program: "rivet-ftp" } })] }).join("\n"), /requires is the app/);
+});
+
+test("an official listing's homepage is its own folder here", () => {
+  assert.ok(isOfficial(listing({ id: "ftp", homepage: `${OFFICIAL_HOME}ftp` })));
+  assert.ok(!isOfficial(listing({ id: "ftp", homepage: `${OFFICIAL_HOME}notes` })));
+  assert.ok(!isOfficial(listing()));
+});
+
 test("revoked.json", () => {
   assert.deepEqual(checkRevoked({ revoked: [{ id: "weather", versions: ["1.0"], reason: "It sent your location somewhere." }] }), []);
   assert.match(checkRevoked({ revoked: [{ id: "weather" }] }).join("\n"), /reason is required/);
@@ -94,6 +107,12 @@ test("archives: a plugin folder passes, a link outside fails", () => {
     rmSync(join(dir, "src"), { recursive: true });
     const bad = pluginArchive(dir, "1.1", (src) => execFileSync("ln", ["-s", "/etc/passwd", join(src, "leak")]));
     assert.throws(() => checkArchive(readFileSync(bad)), /outside/);
+    // An official plugin's archive must be its folder here, file for file.
+    rmSync(join(dir, "src"), { recursive: true });
+    const same = pluginArchive(dir, "1.2");
+    assert.equal(checkArchive(readFileSync(same), join(dir, "src", "weather")).version, "1.2");
+    writeFileSync(join(dir, "src", "weather", "weather.sh"), "#!/bin/sh\necho rainy\n");
+    assert.throws(() => checkArchive(readFileSync(same), join(dir, "src", "weather")), /weather\.sh/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

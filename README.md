@@ -1,6 +1,6 @@
 # Rivet plugins
 
-The lists the Rivet apps read their plugins from, for plugins made by people who aren't us.
+The lists the Rivet apps read their plugins from, and the source of Rivet's own official plugins.
 Submit yours here.
 
 Each app that takes plugins gets a folder of its own. For now that's one:
@@ -9,12 +9,13 @@ Each app that takes plugins gets a folder of its own. For now that's one:
 | --- | --- | --- |
 | [`shell/`](shell/) | [Rivet Shell](https://github.com/rivetsoft/apps/tree/main/apps/rivet-shell) | [`shell/registry.json`](shell/registry.json): Settings, Plugins, Get Plugins, `rivet-shell plugin available` and the [Plugins page](https://rivetsoft.org/plugins/) |
 
-The plugins themselves live in their authors' own repositories. A list holds one listing per
+Other people's plugins live in their authors' own repositories. A list holds one listing per
 plugin: where its source is, its license, and each of its releases, pinned by checksum. The apps
 install only the releases listed here, and Rivetsoft reviews and approves each one first.
 
-Plugins that come with an app stay in [rivetsoft/apps](https://github.com/rivetsoft/apps), beside
-the app they ship with.
+Rivet's official plugins live here, in [`shell/plugins/`](shell/plugins/), with their archives in
+[`shell/releases/`](shell/releases/), and are listed like any other. Disk Space, the example that
+comes with Rivet Shell, stays in [rivetsoft/apps](https://github.com/rivetsoft/apps/tree/main/apps/rivet-shell/data/plugins/disk).
 
 ## Listing a plugin
 
