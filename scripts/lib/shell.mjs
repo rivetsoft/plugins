@@ -3,12 +3,21 @@
 // The rules come from rivetsoft/apps apps/rivet-shell/src/plugin_store.rs and the website's
 // src/data/plugin-model.ts in rivetsoft/rivetsoft.github.io. Change them together.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const LISTING_KEYS = ["id", "name", "description", "author", "homepage", "license", "releases"];
+export const LISTING_KEYS = ["id", "name", "description", "author", "homepage", "license", "releases", "requires"];
+/** The fields a listing must have (`requires` is optional). */
+const REQUIRED_KEYS = ["id", "name", "description", "author", "homepage", "license"];
+export const REQUIRES_KEYS = ["program", "name"];
+
+/** An official plugin's homepage is its folder here: `OFFICIAL_HOME` + its id. */
+export const OFFICIAL_HOME = "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/";
+/** A download at this address is a file in this repository, read from the checkout. */
+export const REPO_RAW = "https://raw.githubusercontent.com/rivetsoft/plugins/main/";
+export const isOfficial = (row) => typeof row?.homepage === "string" && row.homepage.trim() === OFFICIAL_HOME + row.id;
 export const RELEASE_KEYS = ["version", "download", "sha256", "min_version"];
 export const REVOKED_KEYS = ["id", "versions", "reason"];
 export const MAX_BYTES = 33554432;
@@ -76,7 +85,13 @@ export function checkList(list, { local = false } = {}) {
     if (!isObject(row)) return fail(where, "a listing is an object");
     if ("release" in row) fail(where, `"release" is gone: put each version in "releases", with its download and sha256 (see shell/README.md)`);
     for (const key of Object.keys(row)) if (!LISTING_KEYS.includes(key) && key !== "release") fail(where, `unknown field "${key}"; a listing has ${LISTING_KEYS.join(", ")}`);
-    for (const key of LISTING_KEYS.filter((k) => k !== "releases")) if (typeof row[key] !== "string" || row[key].trim() === "") fail(where, `${key} is required`);
+    for (const key of REQUIRED_KEYS) if (typeof row[key] !== "string" || row[key].trim() === "") fail(where, `${key} is required`);
+    if ("requires" in row) {
+      const req = row.requires;
+      if (!isObject(req) || Object.keys(req).some((k) => !REQUIRES_KEYS.includes(k)) || !/^[A-Za-z0-9._+-]{1,64}$/.test(text(req, "program")) || text(req, "name") === "") {
+        fail(where, `requires is the app it needs: {"program": "rivet-ftp", "name": "Rivet FTP"}, the program's name (no path) and the app's`);
+      }
+    }
     const id = text(row, "id");
     if (id && !validId(id)) fail(where, "id is the folder it's installed as: small letters, digits, - and _, starting with a letter or digit, at most 40");
     if (id && seen.has(id)) fail(where, "id is listed twice");
@@ -153,6 +168,28 @@ export async function bytes(url) {
   return body;
 }
 
+/** Every file under `dir` (paths relative to it, sorted): its bytes and whether it's runnable. Links are refused. */
+export function treeOf(dir) {
+  const out = {};
+  const walk = (at, rel) => {
+    for (const entry of readdirSync(at, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const path = join(at, entry.name);
+      const name = rel ? `${rel}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) walk(path, name);
+      else if (entry.isFile()) out[name] = { body: readFileSync(path).toString("base64"), runs: (statSync(path).mode & 0o111) !== 0 };
+      else out[name] = { link: true };
+    }
+  };
+  walk(dir, "");
+  return out;
+}
+
+/** What differs between two trees from `treeOf`, as file names (empty: the same). */
+export function treeDiff(a, b) {
+  const names = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort();
+  return names.filter((n) => !a[n] || !b[n] || a[n].link || b[n].link || a[n].body !== b[n].body || a[n].runs !== b[n].runs);
+}
+
 /** plugin.conf's key=value lines, # comments skipped. */
 export function readConf(conf) {
   const found = {};
@@ -165,8 +202,11 @@ export function readConf(conf) {
   return found;
 }
 
-/** Unpack the archive as the shell does, and return its plugin.conf, or throw why the shell would refuse it. */
-export function checkArchive(archive) {
+/**
+ * Unpack the archive as the shell does, and return its plugin.conf, or throw why the shell would
+ * refuse it. With `source`, a folder, the plugin in the archive must be exactly that folder's files.
+ */
+export function checkArchive(archive, source = null) {
   if (archive.length > MAX_BYTES) throw new Error(`bigger than ${MAX_BYTES} bytes, the most Rivet Shell downloads`);
   const dir = mkdtempSync(join(tmpdir(), "rivet-plugin-"));
   try {
@@ -191,6 +231,10 @@ export function checkArchive(archive) {
     if (links.some((target) => target.startsWith("/") || target.split("/").includes(".."))) throw new Error("the plugin has a link to somewhere outside its own folder");
     const odd = execFileSync("find", [join(conf, ".."), "!", "-type", "f", "!", "-type", "d", "!", "-type", "l"], { encoding: "utf8" }).trim();
     if (odd) throw new Error("the plugin has something in it that isn't a file, a folder or a link");
+    if (source) {
+      const differ = treeDiff(treeOf(join(conf, "..")), treeOf(source));
+      if (differ.length) throw new Error(`it isn't the source in this repository: ${differ.join(", ")} differ`);
+    }
     return readConf(readFileSync(conf, "utf8"));
   } finally {
     rmSync(dir, { recursive: true, force: true });

@@ -7,10 +7,10 @@ reads it too.
 Every version of every plugin here is pinned: the list names its download and the download's
 SHA-256, and the shell installs nothing from it but those. Rivetsoft reviews and approves each new plugin and
 each update before it's added. How to write a plugin is in
-[Plugins and hooks](https://rivetsoft.org/docs/shell/plugins/). Disk Space and 1Password, which
-come with the shell, are small ones to copy:
+[Plugins and hooks](https://rivetsoft.org/docs/shell/plugins/). Disk Space, which comes with the
+shell, and 1Password, listed here, are small ones to copy:
 [disk](https://github.com/rivetsoft/apps/tree/main/apps/rivet-shell/data/plugins/disk) and
-[1password](https://github.com/rivetsoft/apps/tree/main/apps/rivet-shell/data/plugins/1password).
+[1password](plugins/1password).
 
 ## 1. A release
 
@@ -55,6 +55,10 @@ Add your plugin to `registry.json` in a pull request:
 - `homepage`: an `https` address where the plugin's source can be read.
 - `license`: an open-source license, as its [SPDX id](https://spdx.org/licenses/) (`MIT`,
   `GPL-3.0-or-later`, `MIT OR Apache-2.0`). The check lists the ones it takes.
+- `requires` (optional): the app the plugin needs, when it's an app's plugin, as
+  `{ "program": "rivet-ftp", "name": "Rivet FTP" }`. Rivet Shell 0.7 and later offer the plugin in
+  Get Plugins only where that program is installed, and never run it without that program.
+  Put the same in its `plugin.conf`: `requires=rivet-ftp|Rivet FTP`.
 - `releases`: the versions, newest first. Each has:
   - `version`: the same text as `version=` in the archive's `plugin.conf`, at most 40
     characters.
@@ -63,7 +67,27 @@ Add your plugin to `registry.json` in a pull request:
   - `min_version` (optional): the oldest Rivet Shell it runs on, such as `"0.7.0"`. A shell
     older than that installs the newest release it can run instead.
 
-All of these are required except `min_version`, and a listing has nothing else.
+All of these are required except `requires` and `min_version`, and a listing has nothing else.
+
+## Official plugins
+
+Rivet's own plugins (1Password, and the app plugins for Bookmarks, Calendar, Color, Contacts, Edit,
+FTP, Mail, Notes and Recap) came with Rivet Shell up to 0.6 and are listed here from 0.7. Each one's
+source is `plugins/ID`, its homepage that folder, and each release an archive in `releases/`,
+made with `rivet plugin pack` and never changed once it's on main:
+
+```sh
+cd shell/releases
+rivet plugin pack ../plugins/notes --min-version 0.7.0 \
+  --download https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/notes-1.2.tar.gz
+```
+
+The check holds them to that: the newest release must hold exactly the folder's files, its
+`plugin.conf` must give the listing's version, name, description and `requires`, and every archive
+in `releases/` must be a listed release. A listing whose homepage is its folder here is shown as
+Official in Get Plugins and on the website. When Rivet Shell 0.7 first starts, it installs from this
+list each official plugin a person had turned on, and keeps using the copy the older shell left until
+that install succeeds.
 
 ## Updating
 

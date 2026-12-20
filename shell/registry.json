@@ -1,3 +1,200 @@
 {
-  "plugins": []
+  "plugins": [
+    {
+      "id": "1password",
+      "name": "1Password",
+      "description": "Find 1Password items in the launcher (@1p); choosing one copies its password.",
+      "author": "ulinaaron",
+      "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/1password",
+      "license": "MIT OR Apache-2.0",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/1password-0.1.0.tar.gz",
+          "sha256": "bf399f388e3fe726c231ac267e69f01be058fa0b5416ff5ed521c97821b917c0",
+          "min_version": "0.7.0"
+        }
+      ]
+    },
+    {
+      "id": "bookmarks",
+      "name": "Bookmarks",
+      "description": "Your bookmarks on the panel, a menu for each group, and in the launcher (@bookmarks).",
+      "author": "Rivet",
+      "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/bookmarks",
+      "license": "MIT OR Apache-2.0",
+      "requires": {
+        "program": "rivet-bookmarks",
+        "name": "Rivet Bookmarks"
+      },
+      "releases": [
+        {
+          "version": "1.1",
+          "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/bookmarks-1.1.tar.gz",
+          "sha256": "8b830704b44713f1efc50d7f8f7eaee5490f287f6c51d1e30abdf2e6feb40495",
+          "min_version": "0.7.0"
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "name": "Calendar",
+      "description": "Rivet Calendar's events, marked on the days of the panel's calendar and listed under it.",
+      "author": "Rivet",
+      "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/calendar",
+      "license": "MIT OR Apache-2.0",
+      "requires": {
+        "program": "rivet-calendar",
+        "name": "Rivet Calendar"
+      },
+      "releases": [
+        {
+          "version": "1.1",
+          "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/calendar-1.1.tar.gz",
+          "sha256": "fd16d092e1a0d4a82d46f5d7c765f1b820a17b1a0b42c8fc1150ab71d4cf13c3",
+          "min_version": "0.7.0"
+        }
+      ]
+    },
+    {
+      "id": "color",
+      "name": "Color",
+      "description": "Pick a color from the screen; recent colors on the panel and in the launcher (@color).",
+      "author": "Rivet",
+      "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/color",
+      "license": "MIT OR Apache-2.0",
+      "requires": {
+        "program": "rivet-color",
+        "name": "Rivet Color"
+      },
+      "releases": [
+        {
+          "version": "1.1",
+          "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/color-1.1.tar.gz",
+          "sha256": "6f58c9e74274dbcb7ce97748ad08efccc6dad8b52871615d51961621cc6041be",
+          "min_version": "0.7.0"
+        }
+      ]
+    },
+    {
+      "id": "contacts",
+      "name": "Contacts",
+      "description": "People in the launcher (@contacts).",
+      "author": "Rivet",
+      "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/contacts",
+      "license": "MIT OR Apache-2.0",
+      "requires": {
+        "program": "rivet-contacts",
+        "name": "Rivet Contacts"
+      },
+      "releases": [
+        {
+          "version": "1.1",
+          "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/contacts-1.1.tar.gz",
+          "sha256": "0f7d523ee447ec3404044edcace96e1a9c6b2aab8e9f16f581757e1fda2cf617",
+          "min_version": "0.7.0"
+        }
+      ]
+    },
+    {
+      "id": "edit",
+      "name": "Edit",
+      "description": "Your five most recent folders on the panel and in the launcher (@edit).",
+      "author": "Rivet",
+      "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/edit",
+      "license": "MIT OR Apache-2.0",
+      "requires": {
+        "program": "rivet-edit",
+        "name": "Rivet Edit"
+      },
+      "releases": [
+        {
+          "version": "1.1",
+          "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/edit-1.1.tar.gz",
+          "sha256": "2a2fc19a4720e0bad4f1c332342a08cd467d419d63c83feff4a8361b43cd4930",
+          "min_version": "0.7.0"
+        }
+      ]
+    },
+    {
+      "id": "ftp",
+      "name": "FTP",
+      "description": "Your saved connections on the panel and in the launcher (@ftp).",
+      "author": "Rivet",
+      "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/ftp",
+      "license": "MIT OR Apache-2.0",
+      "requires": {
+        "program": "rivet-ftp",
+        "name": "Rivet FTP"
+      },
+      "releases": [
+        {
+          "version": "1.1",
+          "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/ftp-1.1.tar.gz",
+          "sha256": "e51f4370bb2398c683407f91714d585f51838085c06ffa5e1e9cfd9c188f2756",
+          "min_version": "0.7.0"
+        }
+      ]
+    },
+    {
+      "id": "mail",
+      "name": "Mail",
+      "description": "Unread mail on the panel, and your messages in the launcher (@mail).",
+      "author": "Rivet",
+      "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/mail",
+      "license": "MIT OR Apache-2.0",
+      "requires": {
+        "program": "rivet-mail",
+        "name": "Rivet Mail"
+      },
+      "releases": [
+        {
+          "version": "1.1",
+          "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/mail-1.1.tar.gz",
+          "sha256": "d45df709ff51985248d93fae3084af02bdb0a7fa3d9e6a263a1a2089ba6dbb4b",
+          "min_version": "0.7.0"
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "name": "Notes",
+      "description": "Open todos and latest notes on the panel; find or make notes in the launcher (@notes).",
+      "author": "Rivet",
+      "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/notes",
+      "license": "MIT OR Apache-2.0",
+      "requires": {
+        "program": "rivet-notes",
+        "name": "Rivet Notes"
+      },
+      "releases": [
+        {
+          "version": "1.1",
+          "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/notes-1.1.tar.gz",
+          "sha256": "a493ecb7dc49bc9d754c8cd6b7946cfb7a5f3173209851a4c2679c7bcac71025",
+          "min_version": "0.7.0"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "name": "Recap",
+      "description": "A recording light on the panel, and Record in the launcher (@recap).",
+      "author": "Rivet",
+      "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/recap",
+      "license": "MIT OR Apache-2.0",
+      "requires": {
+        "program": "rivet-recap",
+        "name": "Rivet Recap"
+      },
+      "releases": [
+        {
+          "version": "1.1",
+          "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/releases/recap-1.1.tar.gz",
+          "sha256": "1c02c1e5b7b64ec981710a3fd817f11ccc7cd67ec5033b8512f70429e30f3c99",
+          "min_version": "0.7.0"
+        }
+      ]
+    }
+  ]
 }

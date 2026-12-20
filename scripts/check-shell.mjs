@@ -9,13 +9,17 @@
 //   node scripts/check-shell.mjs --write-v1            write shell/v1/ from the list
 //   node scripts/check-shell.mjs --mirror              also compare rivetsoft/apps' plugins/registry.json with shell/v1
 //
+// The official plugins' source is in shell/plugins/ID and their archives in shell/releases: each
+// official listing's newest release must hold exactly that folder, and an archive once published
+// never changes.
+//
 // The rules are in scripts/lib/shell.mjs.
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bytes, checkArchive, checkList, checkRevoked, revoked, v1Files } from "./lib/shell.mjs";
+import { OFFICIAL_HOME, REPO_RAW, bytes, checkArchive, checkList, checkRevoked, isOfficial, readConf, revoked, v1Files } from "./lib/shell.mjs";
 
 const args = process.argv.slice(2);
 const offline = args.includes("--offline");
@@ -76,6 +80,62 @@ if (!local) {
   if (stale.length) fail("shell/v1", `out of date (${stale.join(", ")}): run node scripts/check-shell.mjs --write-v1 and commit it`);
 }
 
+// The official plugins: their folders here, their listings, and their archives.
+const pluginsDir = join(root, "shell/plugins");
+const releasesDir = join(root, "shell/releases");
+if (!local) {
+  const folders = existsSync(pluginsDir) ? readdirSync(pluginsDir).filter((n) => !n.startsWith(".")) : [];
+  const archives = existsSync(releasesDir) ? readdirSync(releasesDir).filter((n) => !n.startsWith(".")) : [];
+  const named = new Set();
+  for (const [index, row] of list.plugins.entries()) {
+    const where = `plugins[${index}] (${row.id})`;
+    if (!isOfficial(row)) {
+      if (row.homepage.trim().startsWith(OFFICIAL_HOME)) fail(where, `homepage is an official plugin's folder; an official listing's homepage is ${OFFICIAL_HOME}${row.id}`);
+      continue;
+    }
+    const dir = join(pluginsDir, row.id);
+    if (!existsSync(join(dir, "plugin.conf"))) {
+      fail(where, `an official listing's source is shell/plugins/${row.id}, which has no plugin.conf`);
+      continue;
+    }
+    const conf = readConf(readFileSync(join(dir, "plugin.conf"), "utf8"));
+    const newest = row.releases[0].version.trim();
+    if ((conf.version ?? "") !== newest) fail(where, `shell/plugins/${row.id}/plugin.conf says version=${conf.version ?? ""}, its newest release ${newest}: add a release for the source as it is`);
+    if ((conf.name ?? "") !== row.name.trim()) fail(where, `name is "${row.name}", its plugin.conf's "${conf.name ?? ""}"`);
+    if ((conf.description ?? "").replace(/\.$/, "") !== row.description.trim().replace(/\.$/, "")) fail(where, "description isn't its plugin.conf's");
+    const wants = row.requires ? `${row.requires.program.trim()}|${row.requires.name.trim()}` : "";
+    if ((conf.requires ?? "") !== wants) fail(where, `requires and its plugin.conf's requires= differ ("${wants}", "${conf.requires ?? ""}")`);
+    for (const release of row.releases) {
+      const file = `${row.id}-${release.version.trim()}.tar.gz`;
+      named.add(file);
+      if (release.download.trim() !== `${REPO_RAW}shell/releases/${file}`) fail(where, `release ${release.version}'s download is ${REPO_RAW}shell/releases/${file}`);
+      else if (!archives.includes(file)) fail(where, `shell/releases/${file} is missing`);
+    }
+  }
+  for (const id of folders) if (!list.plugins.some((row) => row.id === id && isOfficial(row))) fail(`shell/plugins/${id}`, "has no official listing in shell/registry.json");
+  for (const file of archives) if (!named.has(file)) fail(`shell/releases/${file}`, "no release in the list names it");
+  // A published archive never changes: its checksum is pinned in shells that read the list before.
+  if (process.env.GITHUB_BASE_REF) {
+    for (const file of archives) {
+      let before = null;
+      try {
+        before = execFileSync("git", ["show", `origin/${process.env.GITHUB_BASE_REF}:shell/releases/${file}`], { cwd: root, maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] });
+      } catch {}
+      if (before && !before.equals(readFileSync(join(releasesDir, file)))) fail(`shell/releases/${file}`, "was changed: a published archive stays as it is; add a new release instead");
+    }
+  }
+}
+
+/** A download: a file in this repository is read from the checkout, so a pull request's own archives are checked before they're on main. */
+function download(url) {
+  if (!local && url.startsWith(REPO_RAW)) {
+    const rel = url.slice(REPO_RAW.length);
+    if (rel.split("/").includes("..")) throw new Error("the address reaches outside the repository");
+    return readFileSync(join(root, rel));
+  }
+  return bytes(url);
+}
+
 /** Bundled plugin ids: a listing can't take one of them. */
 async function bundledIds() {
   const headers = { Accept: "application/vnd.github+json", "User-Agent": "rivet-plugins-check" };
@@ -94,14 +154,16 @@ if (!offline && list.plugins.length > 0) {
   }
   for (const [index, row] of list.plugins.entries()) {
     const where = `plugins[${index}] (${row.id})`;
-    if (bundled.has(row.id)) fail(where, "id is taken by a plugin that comes with Rivet Shell");
+    // An official plugin that came with older shells keeps its id here.
+    const official = !local && isOfficial(row);
+    if (bundled.has(row.id) && !official) fail(where, "id is taken by a plugin that comes with Rivet Shell");
     for (const [ri, release] of row.releases.entries()) {
       const at = `${where} releases[${ri}] ${release.version}`;
       try {
-        const archive = await bytes(release.download.trim());
+        const archive = await download(release.download.trim());
         const sum = createHash("sha256").update(archive).digest("hex");
         if (sum !== release.sha256.trim().toLowerCase()) throw new Error(`its SHA-256 is ${sum}, not the listing's ${release.sha256}`);
-        const conf = checkArchive(archive);
+        const conf = checkArchive(archive, official && ri === 0 ? join(pluginsDir, row.id) : null);
         if (!conf.exec) throw new Error("its plugin.conf has no exec= line");
         if ((conf.version ?? "") !== release.version.trim()) throw new Error(`its plugin.conf says version=${conf.version ?? ""}, the listing ${release.version}; Rivet Shell would offer it as an update forever`);
         console.log(`ok ${row.id} ${release.version}${revoked(revokedRows, row.id, release.version) ? " (revoked)" : ""}`);
