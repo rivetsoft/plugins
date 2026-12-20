@@ -85,8 +85,9 @@ rivet plugin pack ../plugins/notes --min-version 0.7.0 \
 The check holds them to that: the newest release must hold exactly the folder's files, its
 `plugin.conf` must give the listing's version, name, description and `requires`, and every archive
 in `releases/` must be a listed release. A listing whose homepage is its folder here is shown as
-Official in Get Plugins and on the website. Rivet Shell 0.7 installs the ones a person had turned on
-from this list when it first starts, and keeps the copy the older shell left until it can.
+Official in Get Plugins and on the website. When Rivet Shell 0.7 first starts, it installs from this
+list each official plugin a person had turned on, and keeps using the copy the older shell left until
+that install succeeds.
 
 ## Updating
 

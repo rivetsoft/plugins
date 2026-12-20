@@ -1,6 +1,6 @@
 # Rivet plugins
 
-The lists the Rivet apps read their plugins from, and the source of Rivet's own official plugins.
+The lists the Rivet apps read their plugins from, and the source of Rivet's official plugins.
 Submit yours here.
 
 Each app that takes plugins gets a folder of its own. For now that's one:
