@@ -56,8 +56,8 @@ Add your plugin to `registry.json` in a pull request:
 - `license`: an open-source license, as its [SPDX id](https://spdx.org/licenses/) (`MIT`,
   `GPL-3.0-or-later`, `MIT OR Apache-2.0`). The check lists the ones it takes.
 - `requires` (optional): the app the plugin needs, when it's an app's plugin, as
-  `{ "program": "rivet-ftp", "name": "Rivet FTP" }`. Rivet Shell 0.7 and later show "Needs Rivet
-  FTP" instead of Install while that program isn't installed, and don't run the plugin without it.
+  `{ "program": "rivet-ftp", "name": "Rivet FTP" }`. Rivet Shell 0.7 and later offer the plugin in
+  Get Plugins only where that program is installed, and never run it without that program.
   Put the same in its `plugin.conf`: `requires=rivet-ftp|Rivet FTP`.
 - `releases`: the versions, newest first. Each has:
   - `version`: the same text as `version=` in the archive's `plugin.conf`, at most 40
