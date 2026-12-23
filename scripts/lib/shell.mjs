@@ -40,7 +40,7 @@ export const LICENSES = [
 
 export const validId = (id) => /^[a-z0-9][a-z0-9_-]{0,39}$/.test(id);
 const text = (row, key) => (typeof row?.[key] === "string" ? row[key].trim() : "");
-const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+export const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 /** An SPDX expression of allowed licenses: `MIT`, `MIT OR Apache-2.0`, `(MIT OR Apache-2.0) AND Zlib`. */
 export function licenseOk(expression) {
@@ -205,8 +205,9 @@ export function readConf(conf) {
 /**
  * Unpack the archive as the shell does, and return its plugin.conf, or throw why the shell would
  * refuse it. With `source`, a folder, the plugin in the archive must be exactly that folder's files.
+ * With `body`, its plugin.conf's text too, as `{ body, conf }`.
  */
-export function checkArchive(archive, source = null) {
+export function checkArchive(archive, source = null, { body = false } = {}) {
   if (archive.length > MAX_BYTES) throw new Error(`bigger than ${MAX_BYTES} bytes, the most Rivet Shell downloads`);
   const dir = mkdtempSync(join(tmpdir(), "rivet-plugin-"));
   try {
@@ -235,7 +236,8 @@ export function checkArchive(archive, source = null) {
       const differ = treeDiff(treeOf(join(conf, "..")), treeOf(source));
       if (differ.length) throw new Error(`it isn't the source in this repository: ${differ.join(", ")} differ`);
     }
-    return readConf(readFileSync(conf, "utf8"));
+    const text = readFileSync(conf, "utf8");
+    return body ? { body: text, conf: readConf(text) } : readConf(text);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
