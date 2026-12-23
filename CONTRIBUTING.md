@@ -6,7 +6,7 @@ open an issue on [rivetsoft/apps](https://github.com/rivetsoft/apps/issues) inst
 
 ## Adding a plugin
 
-1. Follow the README in the app's folder: [Rivet Shell](shell/README.md).
+1. Follow the README in your list's folder: [`apps/`](apps/README.md) for Rivet Notes, Edit and Files, [`shell/`](shell/README.md) for Rivet Shell.
 2. One plugin per pull request, so each is reviewed on its own.
 3. Fill in the pull request template. The check has to pass before the review starts.
 

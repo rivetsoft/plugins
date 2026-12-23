@@ -35,3 +35,20 @@ jobs:
         run: node scripts/check-shell.mjs ${{ github.event_name == 'schedule' && '--mirror' || '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  apps:
+    name: Rivet apps plugins
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the base branch, to list what the pull request changes
+        if: github.event_name == 'pull_request'
+        run: git fetch --depth=1 origin "${{ github.base_ref }}"
+      - name: Test the check
+        run: node --test scripts/apps.test.mjs
+      - name: Check apps/
+        run: node scripts/check-apps.mjs

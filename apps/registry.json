@@ -1,0 +1,24 @@
+{
+  "plugins": [
+    {
+      "id": "case",
+      "name": "Change Case",
+      "description": "Turns the selected text uppercase, lowercase or Title Case",
+      "author": "Rivetsoft",
+      "homepage": "https://github.com/rivetsoft/plugins/tree/main/apps/plugins/case",
+      "license": "MIT OR Apache-2.0",
+      "apps": ["notes", "edit"],
+      "requires": {
+        "program": "python3",
+        "name": "Python 3"
+      },
+      "releases": [
+        {
+          "version": "1.0",
+          "download": "https://raw.githubusercontent.com/rivetsoft/plugins/main/apps/releases/case-1.0.tar.gz",
+          "sha256": "239b70aae6e98e618e478f2490ef8679932db229e4ecbc724dfe0e7678215c75"
+        }
+      ]
+    }
+  ]
+}
