@@ -49,6 +49,9 @@ The list shows no ratings or download counts.
 `scripts/lib/shell.mjs` follows Rivet Shell's own rules (`apps/rivet-shell/src/plugin_store.rs`
 in rivetsoft/apps) and the website's (`src/data/plugin-model.ts` in rivetsoft/rivetsoft.github.io).
 When one of those changes, change the check with it, and its tests (`node --test scripts/shell.test.mjs`).
+`scripts/lib/apps.mjs` follows the apps' (`crates/rivet-ext` in rivetsoft/apps), and
+`scripts/lib/market.mjs`, the fields both lists share for a marketplace, follows `rivet-ext`'s manifest
+and store; their tests are `scripts/apps.test.mjs` and `scripts/market.test.mjs`.
 
 ## License
 

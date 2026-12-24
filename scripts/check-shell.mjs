@@ -20,6 +20,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSyn
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { OFFICIAL_HOME, REPO_RAW, bytes, checkArchive, checkList, checkRevoked, isOfficial, readConf, revoked, v1Files } from "./lib/shell.mjs";
+import { marketProblems } from "./lib/market.mjs";
 
 const args = process.argv.slice(2);
 const offline = args.includes("--offline");
@@ -163,8 +164,10 @@ if (!offline && list.plugins.length > 0) {
         const archive = await download(release.download.trim());
         const sum = createHash("sha256").update(archive).digest("hex");
         if (sum !== release.sha256.trim().toLowerCase()) throw new Error(`its SHA-256 is ${sum}, not the listing's ${release.sha256}`);
-        const conf = checkArchive(archive, official && ri === 0 ? join(pluginsDir, row.id) : null);
+        const { body, conf } = checkArchive(archive, official && ri === 0 ? join(pluginsDir, row.id) : null, { body: true });
         if (!conf.exec) throw new Error("its plugin.conf has no exec= line");
+        const market = marketProblems(row, release, body, { newest: ri === 0, minKey: "min_version", belowKey: "below_version", shellApp: "shell" });
+        if (market.length) throw new Error(market.join("; "));
         if ((conf.version ?? "") !== release.version.trim()) throw new Error(`its plugin.conf says version=${conf.version ?? ""}, the listing ${release.version}; Rivet Shell would offer it as an update forever`);
         console.log(`ok ${row.id} ${release.version}${revoked(revokedRows, row.id, release.version) ? " (revoked)" : ""}`);
       } catch (error) {
