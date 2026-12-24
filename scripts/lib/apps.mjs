@@ -17,10 +17,12 @@ export const APPS = ["notes", "edit", "files"];
 /** The plugins that come with an app: a listing with one of these ids would replace it. */
 export const INCLUDED = ["readability", "formatters", "checksums"];
 /** The plugin API the apps speak (rivet_ext::API). */
-export const API = 1;
+export const API = 2;
 export const PERMISSIONS = ["read", "write", "network"];
-const KINDS = ["command", "panel", "template", "formatter", "action"];
-const PLAIN = ["name", "description", "author", "version", "license", "api", "program", "exec", "permissions", "requires"];
+const KINDS = ["command", "panel", "template", "formatter", "action", "status"];
+/** What an API 2 plugin can listen for (`listen=`). */
+export const EVENTS = ["open", "save", "change", "focus", "folder", "close"];
+const PLAIN = ["name", "description", "author", "version", "license", "api", "program", "exec", "permissions", "requires", "listen"];
 
 const text = (row, key) => (typeof row?.[key] === "string" ? row[key].trim() : "");
 const list = (v) => v.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
@@ -48,6 +50,15 @@ export function appsConf(body) {
   const permissions = list(conf.permissions ?? "");
   for (const p of permissions) if (!PERMISSIONS.includes(p)) dropped.push(`permissions: ${p} isn't a permission`);
   const program = (conf.program ?? "").trim() !== "";
+  const apiNow = conf.api === undefined ? 1 : /^\d+$/.test(conf.api) ? Number(conf.api) : Infinity;
+  const listen = list(conf.listen ?? "");
+  for (const e of listen) if (!EVENTS.includes(e)) dropped.push(`listen: ${e} isn't an event (${EVENTS.join(", ")})`);
+  if (listen.length && (apiNow < 2 || !program)) dropped.push("listen: it needs api=2 and a program= to send events to");
+  const keysOk = (k) => {
+    const parts = k.split("+").map((p) => p.trim());
+    const key = parts.pop();
+    return parts.length > 0 && /^[A-Za-z0-9]+$/.test(key ?? "") && parts.every((m) => ["ctrl", "alt", "shift"].includes(m.toLowerCase()));
+  };
   const can = (p) => permissions.includes(p);
   const apps = new Set();
   let adds = 0;
@@ -72,9 +83,13 @@ export function appsConf(body) {
       continue;
     }
     let ok = false;
-    if ((kind === "command" || kind === "panel") && !program) drop("there's no program= to answer it");
-    else if ((kind === "command" || kind === "panel") && a === "") drop("it has no title");
-    else if (kind === "command" || kind === "panel") ok = true;
+    const answered = kind === "command" || kind === "panel" || kind === "status";
+    if (answered && !program) drop("there's no program= to answer it");
+    else if (answered && a === "") drop("it has no title");
+    else if (kind === "status" && apiNow < 2) drop("a status item needs api=2");
+    else if (kind === "command" && b !== "" && apiNow < 2) drop("keys for a command need api=2");
+    else if (kind === "command" && b !== "" && !keysOk(b)) drop("its keys aren't ones like Ctrl+Alt+D");
+    else if (answered) ok = true;
     else if (kind === "template") (a !== "" && inside(b) ? (ok = true) : drop("it needs a name and a file inside the plugin's folder"));
     else if (kind === "formatter") {
       if (list(a).length === 0) drop("it names no language");

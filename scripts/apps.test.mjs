@@ -51,12 +51,22 @@ test("a plugin.conf is read as the apps read it", () => {
   assert.equal(appsConf("formatter.f=edit|rust|rustfmt\npermissions=read,write").adds, 1);
 });
 
+test("API 2's keys, status items and events", () => {
+  const conf = ["name=Goal", "version=0.1.0", "api=2", "program=./goal", "listen=open,change,teleport", "status.goal=notes|Word goal", "command.date=notes|Insert Date|Ctrl+Alt+D", "command.bad=notes|Bad|Super+D"].join("\n");
+  const got = appsConf(conf);
+  assert.equal(got.adds, 2);
+  assert.deepEqual(got.dropped, ["listen: teleport isn't an event (open, save, change, focus, folder, close)", "command.bad: its keys aren't ones like Ctrl+Alt+D"]);
+  const old = appsConf(conf.replace("api=2", "api=1"));
+  assert.ok(old.dropped.some((d) => d.startsWith("status.goal")) && old.dropped.some((d) => d.startsWith("listen")));
+  assert.deepEqual(confProblems(conf.replace(",teleport", "").replace("\ncommand.bad=notes|Bad|Super+D", ""), ["notes"]), []);
+});
+
 test("a plugin.conf must match its listing", () => {
   const conf = "name=Case\nversion=1\nprogram=./case.py\ncommand.upper=notes,edit|Upper";
   assert.deepEqual(confProblems(conf, ["notes", "edit"]), []);
   assert.ok(confProblems(conf, ["notes"]).some((p) => p.includes("adds to")));
   assert.ok(confProblems("name=Disk\nexec=./disk.sh", ["notes"]).some((p) => p.includes("adds nothing")));
-  assert.ok(confProblems(conf + "\napi=2", ["notes", "edit"]).some((p) => p.includes("api=2")));
+  assert.ok(confProblems(conf + "\napi=3", ["notes", "edit"]).some((p) => p.includes("api=3")));
   assert.ok(confProblems(conf.replace("notes,edit", "notes,mail"), ["notes"]).some((p) => p.includes("mail")));
 });
 
