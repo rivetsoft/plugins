@@ -30,6 +30,9 @@ tar -czf case-1.0.tar.gz case/
 sha256sum case-1.0.tar.gz
 ```
 
+Or let `rivet plugin pack case` make it, the same bytes every time, with its checksum beside it in
+`case-1.0.tar.gz.sha256`.
+
 ## 2. A listing
 
 Add your plugin to `registry.json` in a pull request:
@@ -70,6 +73,29 @@ Add your plugin to `registry.json` in a pull request:
   - `min_versions` (optional): the oldest version of each app it runs on, such as
     `{ "notes": "0.8.0" }`. Where an app is older, the newest release it can run is installed
     instead.
+
+A listing may also have what a marketplace shows before anything is installed, each optional and
+each the same as its newest release's `plugin.conf` says
+([The manifest](https://github.com/rivetsoft/apps/blob/main/docs/extensions.md#the-manifest-pluginconf)):
+
+- `publisher`: who publishes it, as an id (`publisher=`), such as `"rivetsoft"`.
+- `repository`: where its source is, an `https` address (`repository=`).
+- `icon`: its `icon=` at an `https` address, an `.svg` or `.png`.
+- `screenshots`: its `screenshot.ID=` pictures, as `[{ "url": "https://….png", "caption": "In Notes" }]`.
+- `categories`: some of `writing`, `code`, `files`, `appearance`, `productivity`, `integrations`,
+  `utilities` (`categories=`).
+- `tags`: up to 8 words in small letters (`tags=`).
+- `permissions`: what it may see and change, shown before it's installed (`permissions=`), such as
+  `["read", "write"]`.
+
+and each release may have:
+
+- `api`: the plugin API its `plugin.conf` asks for (`api=`); 1 when left out.
+- `below_versions`: the first version of each app it doesn't run on, such as `{ "notes": "2.0.0" }`.
+  With `min_versions`, it's the same range as `app.notes=>=0.8.0, <2.0.0` in its `plugin.conf`, and
+  must be when the `plugin.conf` names one.
+- `signature`: the `https` address of the archive's detached signature (`ID-VERSION.tar.gz.sig`),
+  for when releases are signed. Nothing checks it yet.
 
 Every line of its `plugin.conf` must be one the apps use: a line they'd leave out (a command with
 no title, a formatter without `permissions=read,write`) fails the check, which says why.

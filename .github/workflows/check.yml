@@ -49,6 +49,6 @@ jobs:
         if: github.event_name == 'pull_request'
         run: git fetch --depth=1 origin "${{ github.base_ref }}"
       - name: Test the check
-        run: node --test scripts/apps.test.mjs
+        run: node --test scripts/apps.test.mjs scripts/market.test.mjs
       - name: Check apps/
         run: node scripts/check-apps.mjs

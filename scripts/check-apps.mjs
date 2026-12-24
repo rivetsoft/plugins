@@ -19,6 +19,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { REPO_RAW, bytes, checkArchive, checkRevoked, readConf, revoked } from "./lib/shell.mjs";
 import { OFFICIAL_HOME, checkAppsList, confProblems, isOfficial } from "./lib/apps.mjs";
+import { marketProblems } from "./lib/market.mjs";
 
 const args = process.argv.slice(2);
 const offline = args.includes("--offline");
@@ -132,7 +133,7 @@ if (!offline) {
         if (sum !== release.sha256.trim().toLowerCase()) throw new Error(`its SHA-256 is ${sum}, not the listing's ${release.sha256}`);
         const { body } = checkArchive(archive, official && ri === 0 ? join(pluginsDir, row.id) : null, { body: true });
         const conf = readConf(body);
-        const bad = confProblems(body, row.apps);
+        const bad = [...confProblems(body, row.apps), ...marketProblems(row, release, body, { newest: ri === 0, minKey: "min_versions", belowKey: "below_versions" })];
         if (bad.length) throw new Error(bad.join("; "));
         if ((conf.version ?? "") !== release.version.trim()) throw new Error(`its plugin.conf says version=${conf.version ?? ""}, the listing ${release.version}; the apps would offer it as an update forever`);
         console.log(`ok ${row.id} ${release.version}${revoked(revokedRows, row.id, release.version) ? " (revoked)" : ""}`);

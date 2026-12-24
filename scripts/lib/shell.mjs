@@ -7,8 +7,9 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { MARKET_KEYS, MARKET_RELEASE_KEYS, checkMarketListing, checkMarketRelease } from "./market.mjs";
 
-export const LISTING_KEYS = ["id", "name", "description", "author", "homepage", "license", "releases", "requires"];
+export const LISTING_KEYS = ["id", "name", "description", "author", "homepage", "license", "releases", "requires", ...MARKET_KEYS];
 /** The fields a listing must have (`requires` is optional). */
 const REQUIRED_KEYS = ["id", "name", "description", "author", "homepage", "license"];
 export const REQUIRES_KEYS = ["program", "name"];
@@ -18,7 +19,7 @@ export const OFFICIAL_HOME = "https://github.com/rivetsoft/plugins/tree/main/she
 /** A download at this address is a file in this repository, read from the checkout. */
 export const REPO_RAW = "https://raw.githubusercontent.com/rivetsoft/plugins/main/";
 export const isOfficial = (row) => typeof row?.homepage === "string" && row.homepage.trim() === OFFICIAL_HOME + row.id;
-export const RELEASE_KEYS = ["version", "download", "sha256", "min_version"];
+export const RELEASE_KEYS = ["version", "download", "sha256", "min_version", "below_version", ...MARKET_RELEASE_KEYS];
 export const REVOKED_KEYS = ["id", "versions", "reason"];
 export const MAX_BYTES = 33554432;
 
@@ -100,6 +101,7 @@ export function checkList(list, { local = false } = {}) {
     if (homepage && !homepage.startsWith("https://")) fail(where, "homepage must be an https address");
     const license = text(row, "license");
     if (license && !licenseOk(license)) fail(where, `license must be an OSI-approved SPDX id, or several joined with OR or AND (allowed: ${LICENSES.join(", ")})`);
+    checkMarketListing(row, (what) => fail(where, what));
     if (!Array.isArray(row.releases) || row.releases.length === 0) return fail(where, "releases is required: at least one, newest first");
     const versions = new Set();
     let before = null;
@@ -114,6 +116,7 @@ export function checkList(list, { local = false } = {}) {
       if (!addressOk(text(rel, "download"))) fail(at, "download must be an https address");
       if (!/^[0-9a-f]{64}$/.test(text(rel, "sha256").toLowerCase())) fail(at, "sha256 must be the archive's SHA-256, 64 hex digits");
       if ("min_version" in rel && !(typeof rel.min_version === "string" && versionOk(rel.min_version.trim()))) fail(at, "min_version is the oldest Rivet Shell it runs on, as digits and dots (0.7.0)");
+      checkMarketRelease(rel, (what) => fail(at, what), { belowKey: "below_version" });
       if (before !== null && versionOk(before) && versionOk(version) && compareVersions(version, before) >= 0) fail(at, `releases are newest first: ${version} comes after ${before}`);
       before = version;
     });

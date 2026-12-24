@@ -4,10 +4,11 @@
 // with the rules of crates/rivet-ext/src/manifest.rs. Change them together. What the apps would
 // quietly leave out (a dropped line) fails here instead.
 import { isObject, licenseOk, validId, versionOk, compareVersions } from "./shell.mjs";
+import { MARKET_KEYS, MARKET_RELEASE_KEYS, checkMarketListing, checkMarketRelease } from "./market.mjs";
 
-export const LISTING_KEYS = ["id", "name", "description", "author", "homepage", "license", "apps", "releases", "requires"];
+export const LISTING_KEYS = ["id", "name", "description", "author", "homepage", "license", "apps", "releases", "requires", ...MARKET_KEYS];
 const REQUIRED_KEYS = ["id", "name", "description", "author", "homepage", "license"];
-export const RELEASE_KEYS = ["version", "download", "sha256", "min_versions"];
+export const RELEASE_KEYS = ["version", "download", "sha256", "min_versions", "below_versions", ...MARKET_RELEASE_KEYS];
 export const OFFICIAL_HOME = "https://github.com/rivetsoft/plugins/tree/main/apps/plugins/";
 export const isOfficial = (row) => typeof row?.homepage === "string" && row.homepage.trim() === OFFICIAL_HOME + row.id;
 
@@ -136,6 +137,7 @@ export function checkAppsList(list, { local = false } = {}) {
     if (homepage && !homepage.startsWith("https://")) fail(where, "homepage must be an https address");
     const license = text(row, "license");
     if (license && !licenseOk(license)) fail(where, "license must be an OSI-approved SPDX id, or several joined with OR or AND");
+    checkMarketListing(row, (what) => fail(where, what));
     if (!Array.isArray(row.releases) || row.releases.length === 0) return fail(where, "releases is required: at least one, newest first");
     const versions = new Set();
     let before = null;
@@ -154,6 +156,7 @@ export function checkAppsList(list, { local = false } = {}) {
         const good = isObject(m) && Object.entries(m).every(([app, v]) => Array.isArray(row.apps) && row.apps.includes(app) && typeof v === "string" && versionOk(v.trim()));
         if (!good) fail(at, `min_versions is the oldest version of each app it runs on, for apps it adds to: {"notes": "0.8.0"}`);
       }
+      checkMarketRelease(rel, (what) => fail(at, what), { belowKey: "below_versions", apps: Array.isArray(row.apps) ? row.apps : [] });
       if (before !== null && versionOk(before) && versionOk(version) && compareVersions(version, before) >= 0) fail(at, `releases are newest first: ${version} comes after ${before}`);
       before = version;
     });

@@ -67,7 +67,13 @@ Add your plugin to `registry.json` in a pull request:
   - `min_version` (optional): the oldest Rivet Shell it runs on, such as `"0.7.0"`. A shell
     older than that installs the newest release it can run instead.
 
-All of these are required except `requires` and `min_version`, and a listing has nothing else.
+All of these are required except `requires` and `min_version`. A listing may also have what a
+marketplace shows, each optional and each the same as its newest release's `plugin.conf` says:
+`publisher`, `repository`, `icon`, `screenshots`, `categories`, `tags` and `permissions`, as in
+[the apps' list](../apps/README.md#2-a-listing); and each release `api`, `signature`, and
+`below_version`, the first Rivet Shell it doesn't run on (with `min_version`, the same range as
+`app.shell=>=0.7.0, <1.0.0` in its `plugin.conf`). Rivet Shell 0.7 and later skip the fields they
+don't read. A listing has nothing else.
 
 ## Official plugins
 
