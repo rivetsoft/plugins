@@ -1,8 +1,9 @@
 # Plugins for the Rivet apps
 
 `registry.json` is the list of plugins for the Rivet apps: Rivet Notes, Rivet Edit and Rivet
-Files. Rivet Manager's Plugins view and `rivetctl plugin` install from it, and one install reaches
-every app the plugin adds to. Rivet Shell's plugins have [a list of their own](../shell/README.md).
+Files, and cursor themes for Softcore. Get Plugins in each app's Preferences, Rivet Manager's
+Plugins view and `rivetctl plugin` install from it, and one install reaches every app the plugin
+adds to. Rivet Shell's plugins have [a list of their own](../shell/README.md).
 
 How to write a plugin is in
 [docs/extensions.md](https://github.com/rivetsoft/apps/blob/main/docs/extensions.md). The plugins
@@ -62,8 +63,9 @@ Add your plugin to `registry.json` in a pull request:
 - `name` and `description`: what Rivet Manager shows. The description says in one line what the
   plugin does.
 - `author`, `homepage` and `license`: as in [Rivet Shell's list](../shell/README.md#2-a-listing).
-- `apps`: the apps it adds to, as its `plugin.conf` names them: `notes`, `edit`, `files`. It must
-  be exactly the apps its `plugin.conf` adds to.
+- `apps`: the apps it adds to, as its `plugin.conf` names them: `notes`, `edit`, `files`, and
+  `softcore` for a cursor theme (`cursor.ID=softcore|Name|FOLDER`). It must be exactly the apps
+  its `plugin.conf` adds to.
 - `requires` (optional): a program it needs, as `{ "program": "python3", "name": "Python 3" }`,
   the same as `requires=python3|Python 3` in its `plugin.conf`.
 - `releases`: the versions, newest first. Each has:
@@ -86,7 +88,8 @@ each the same as its newest release's `plugin.conf` says
   `utilities` (`categories=`).
 - `tags`: up to 8 words in small letters (`tags=`).
 - `permissions`: what it may see and change, shown before it's installed (`permissions=`), such as
-  `["read", "write"]`.
+  `["read", "write"]`: some of `read`, `write` and `network`. A plugin that's for Rivet Shell too
+  may name the shell's (`apps`, `launch`, `pins`, `recent`, `user`, `power`, `keys`).
 
 and each release may have:
 

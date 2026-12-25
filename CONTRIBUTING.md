@@ -8,11 +8,14 @@ open an issue on [rivetsoft/apps](https://github.com/rivetsoft/apps/issues) inst
 
 1. Follow the README in your list's folder: [`apps/`](apps/README.md) for Rivet Notes, Edit and Files, [`shell/`](shell/README.md) for Rivet Shell.
 2. One plugin per pull request, so each is reviewed on its own.
-3. Fill in the pull request template. The check has to pass before the review starts.
+3. Run `node scripts/build-index.mjs` and commit `index.json` with your listing: it's the
+   marketplace index, made from the lists.
+4. Fill in the pull request template. The check has to pass before the review starts.
 
 ## Updating one
 
-Add the new release at the top of your listing's `releases`, in a pull request from the same
+Add the new release at the top of your listing's `releases` and write `index.json` again
+(`node scripts/build-index.mjs`), in a pull request from the same
 GitHub account that added the listing (or one we can tell is theirs). Fill in the template's
 update part: what changed since the last release, and what it reaches that it didn't before.
 
@@ -52,6 +55,8 @@ When one of those changes, change the check with it, and its tests (`node --test
 `scripts/lib/apps.mjs` follows the apps' (`crates/rivet-ext` in rivetsoft/apps), and
 `scripts/lib/market.mjs`, the fields both lists share for a marketplace, follows `rivet-ext`'s manifest
 and store; their tests are `scripts/apps.test.mjs` and `scripts/market.test.mjs`.
+`scripts/lib/index.mjs` makes `index.json`, which `rivet-ext`'s store and the website's Marketplace
+read; its test is `scripts/index.test.mjs`.
 
 ## License
 
