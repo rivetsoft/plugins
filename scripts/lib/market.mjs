@@ -13,7 +13,12 @@ export const MARKET_KEYS = ["publisher", "repository", "icon", "screenshots", "c
 /** A release's optional fields for a marketplace (besides each list's upper bound on the app's version). */
 export const MARKET_RELEASE_KEYS = ["api", "signature"];
 export const CATEGORIES = ["writing", "code", "files", "appearance", "productivity", "integrations", "utilities"];
-export const PERMISSIONS = ["read", "write", "network"];
+/** What an apps plugin may see and change (rivet_ext::Permission). */
+export const APP_PERMISSIONS = ["read", "write", "network"];
+/** What a Rivet Shell plugin may ask the shell for (Shell plugin API 2: apps/rivet-shell/PLUGINS.md in rivetsoft/apps). */
+export const SHELL_PERMISSIONS = ["apps", "launch", "pins", "recent", "user", "power", "keys"];
+/** Every permission a plugin.conf's `permissions=` and a listing's `permissions` may name: the apps skip the shell's and the shell the apps'. */
+export const PERMISSIONS = [...APP_PERMISSIONS, ...SHELL_PERMISSIONS];
 const MAX_TAGS = 8;
 
 const validId = (id) => /^[a-z0-9][a-z0-9_-]{0,39}$/.test(id);

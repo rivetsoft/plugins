@@ -4,7 +4,7 @@
 // with the rules of crates/rivet-ext/src/manifest.rs. Change them together. What the apps would
 // quietly leave out (a dropped line) fails here instead.
 import { isObject, licenseOk, validId, versionOk, compareVersions } from "./shell.mjs";
-import { MARKET_KEYS, MARKET_RELEASE_KEYS, checkMarketListing, checkMarketRelease } from "./market.mjs";
+import { APP_PERMISSIONS, MARKET_KEYS, MARKET_RELEASE_KEYS, SHELL_PERMISSIONS, checkMarketListing, checkMarketRelease } from "./market.mjs";
 
 export const LISTING_KEYS = ["id", "name", "description", "author", "homepage", "license", "apps", "releases", "requires", ...MARKET_KEYS];
 const REQUIRED_KEYS = ["id", "name", "description", "author", "homepage", "license"];
@@ -13,13 +13,13 @@ export const OFFICIAL_HOME = "https://github.com/rivetsoft/plugins/tree/main/app
 export const isOfficial = (row) => typeof row?.homepage === "string" && row.homepage.trim() === OFFICIAL_HOME + row.id;
 
 /** The apps that take plugins, by the id a plugin.conf names them with. */
-export const APPS = ["notes", "edit", "files"];
+export const APPS = ["notes", "edit", "files", "softcore"];
 /** The plugins that come with an app: a listing with one of these ids would replace it. */
 export const INCLUDED = ["readability", "formatters", "checksums"];
 /** The plugin API the apps speak (rivet_ext::API). */
 export const API = 2;
-export const PERMISSIONS = ["read", "write", "network"];
-const KINDS = ["command", "panel", "template", "formatter", "action", "status"];
+export const PERMISSIONS = APP_PERMISSIONS;
+const KINDS = ["command", "panel", "template", "formatter", "action", "status", "cursor"];
 /** What an API 2 plugin can listen for (`listen=`). */
 export const EVENTS = ["open", "save", "change", "focus", "folder", "close"];
 const PLAIN = ["name", "description", "author", "version", "license", "api", "program", "exec", "permissions", "requires", "listen"];
@@ -48,7 +48,7 @@ export function appsConf(body) {
   }
   const dropped = [];
   const permissions = list(conf.permissions ?? "");
-  for (const p of permissions) if (!PERMISSIONS.includes(p)) dropped.push(`permissions: ${p} isn't a permission`);
+  for (const p of permissions) if (!PERMISSIONS.includes(p) && !SHELL_PERMISSIONS.includes(p)) dropped.push(`permissions: ${p} isn't a permission`);
   const program = (conf.program ?? "").trim() !== "";
   const apiNow = conf.api === undefined ? 1 : /^\d+$/.test(conf.api) ? Number(conf.api) : Infinity;
   const listen = list(conf.listen ?? "");
@@ -91,6 +91,7 @@ export function appsConf(body) {
     else if (kind === "command" && b !== "" && !keysOk(b)) drop("its keys aren't ones like Ctrl+Alt+D");
     else if (answered) ok = true;
     else if (kind === "template") (a !== "" && inside(b) ? (ok = true) : drop("it needs a name and a file inside the plugin's folder"));
+    else if (kind === "cursor") (a !== "" && inside(b) ? (ok = true) : drop("it needs a name and a folder inside the plugin's folder"));
     else if (kind === "formatter") {
       if (list(a).length === 0) drop("it names no language");
       else if (b.split(/\s+/).filter(Boolean).length === 0 && !program) drop("it has no filter and there's no program= to answer it");

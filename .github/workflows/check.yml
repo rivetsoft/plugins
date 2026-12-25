@@ -52,3 +52,17 @@ jobs:
         run: node --test scripts/apps.test.mjs scripts/market.test.mjs
       - name: Check apps/
         run: node scripts/check-apps.mjs
+
+  index:
+    name: Marketplace index
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the index
+        run: node --test scripts/index.test.mjs
+      - name: Check index.json is what the lists make
+        run: node scripts/build-index.mjs --check

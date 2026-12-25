@@ -61,6 +61,15 @@ test("API 2's keys, status items and events", () => {
   assert.deepEqual(confProblems(conf.replace(",teleport", "").replace("\ncommand.bad=notes|Bad|Super+D", ""), ["notes"]), []);
 });
 
+test("a cursor theme is a folder for Softcore, and runs nothing", () => {
+  const conf = "name=Bubbly\nversion=1.0\ncursor.bubbly=softcore|Bubbly|cursors\ncursor.out=softcore|Out|../themes";
+  const got = appsConf(conf);
+  assert.deepEqual([got.apps, got.adds, got.dropped], [["softcore"], 1, ["cursor.out: it needs a name and a folder inside the plugin's folder"]]);
+  assert.deepEqual(confProblems(conf.split("\n").slice(0, 3).join("\n"), ["softcore"]), []);
+  // Rivet Shell's permissions are the shell's to read: the apps skip them.
+  assert.deepEqual(appsConf("program=./x\npermissions=read,launch\ncommand.x=notes|X").dropped, []);
+});
+
 test("a plugin.conf must match its listing", () => {
   const conf = "name=Case\nversion=1\nprogram=./case.py\ncommand.upper=notes,edit|Upper";
   assert.deepEqual(confProblems(conf, ["notes", "edit"]), []);

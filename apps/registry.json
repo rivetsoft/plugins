@@ -8,6 +8,7 @@
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/apps/plugins/case",
       "license": "MIT OR Apache-2.0",
       "apps": ["notes", "edit"],
+      "permissions": ["read", "write"],
       "requires": {
         "program": "python3",
         "name": "Python 3"
