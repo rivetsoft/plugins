@@ -7,6 +7,7 @@
       "author": "Rivetsoft",
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/apps/plugins/case",
       "license": "MIT OR Apache-2.0",
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/apps/covers/case.png",
       "apps": ["notes", "edit"],
       "permissions": ["read", "write"],
       "requires": {

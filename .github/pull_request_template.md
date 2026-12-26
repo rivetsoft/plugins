@@ -6,6 +6,7 @@
 - Id:
 - Homepage:
 - License:
+- Cover: <!-- a 1280×720 PNG or WebP, at most 1 MiB -->
 
 ### What it does
 
@@ -27,5 +28,6 @@
 - [ ] I made this plugin, or I'm listing it for the people who did.
 - [ ] Its source is readable at the homepage, under the license named, and the download is built from it.
 - [ ] `node scripts/check-shell.mjs` passes, and I didn't edit `shell/v1/` by hand (`--write-v1` makes it).
+- [ ] Its listing has a cover, a 1280×720 PNG or WebP of at most 1 MiB that shows the plugin.
 - [ ] I ran `node scripts/build-index.mjs` and committed `index.json`.
 - [ ] I installed this release from a list of my own (`RIVET_SHELL_REGISTRY=./my-registry.json rivet-shell plugin install ID`), turned it on and used it.

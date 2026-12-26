@@ -17,6 +17,7 @@ const listing = (over = {}) => ({
   author: "Someone",
   homepage: "https://example.com/weather",
   license: "MIT",
+  cover: "https://example.com/weather.png",
   releases: [{ version: "1.1", download: "https://example.com/weather-1.1.tar.gz", sha256: SUM, min_version: "0.7.0" }, { version: "1.0", download: "https://example.com/weather-1.0.tar.gz", sha256: SUM }],
   ...over,
 });
@@ -118,13 +119,25 @@ test("archives: a plugin folder passes, a link outside fails", () => {
   }
 });
 
+/** A cover's header alone: a PNG of that size, which is all the check reads. */
+const coverFile = (dir, name, w, h) => {
+  const b = Buffer.alloc(33);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).copy(b, 0);
+  b.write("IHDR", 12, "latin1");
+  b.writeUInt32BE(w, 16);
+  b.writeUInt32BE(h, 20);
+  writeFileSync(join(dir, name), b);
+  return pathToFileURL(join(dir, name)).href;
+};
+
 test("the check, end to end on a local list", () => {
   const dir = mkdtempSync(join(tmpdir(), "rivet-plugin-test-"));
   try {
     const archive = pluginArchive(dir, "1.0");
     const sha256 = createHash("sha256").update(readFileSync(archive)).digest("hex");
-    const run = (version, sum) => {
-      writeFileSync(join(dir, "list.json"), JSON.stringify({ plugins: [listing({ releases: [{ version, download: pathToFileURL(archive).href, sha256: sum }] })] }));
+    const cover = coverFile(dir, "cover.png", 1280, 720);
+    const run = (version, sum, over = { cover }) => {
+      writeFileSync(join(dir, "list.json"), JSON.stringify({ plugins: [listing({ releases: [{ version, download: pathToFileURL(archive).href, sha256: sum }], ...over })] }));
       return spawnSync(process.execPath, [new URL("./check-shell.mjs", import.meta.url).pathname, "--local", join(dir, "list.json")], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: "" } });
     };
     const good = run("1.0", sha256);
@@ -132,6 +145,7 @@ test("the check, end to end on a local list", () => {
     assert.match(good.stdout, /ok weather 1.0/);
     assert.match(run("1.0", SUM).stderr, /SHA-256/);
     assert.match(run("1.2", sha256).stderr, /version=1.0/);
+    assert.match(run("1.0", sha256, { cover: coverFile(dir, "wide.png", 1920, 720) }).stderr, /1920×720/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

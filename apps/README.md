@@ -46,6 +46,7 @@ Add your plugin to `registry.json` in a pull request:
   "author": "Your Name",
   "homepage": "https://github.com/you/rivet-case",
   "license": "MIT",
+  "cover": "https://github.com/you/rivet-case/raw/main/cover.png",
   "apps": ["notes", "edit"],
   "releases": [
     {
@@ -62,7 +63,7 @@ Add your plugin to `registry.json` in a pull request:
   (`readability`, `formatters`, `checksums`), or one already in the list.
 - `name` and `description`: what Rivet Manager shows. The description says in one line what the
   plugin does.
-- `author`, `homepage` and `license`: as in [Rivet Shell's list](../shell/README.md#2-a-listing).
+- `author`, `homepage`, `license` and `cover`: as in [Rivet Shell's list](../shell/README.md#2-a-listing).
 - `apps`: the apps it adds to, as its `plugin.conf` names them: `notes`, `edit`, `files`, and
   `softcore` for a cursor theme (`cursor.ID=softcore|Name|FOLDER`). It must be exactly the apps
   its `plugin.conf` adds to.
@@ -106,7 +107,7 @@ no title, a formatter without `permissions=read,write`) fails the check, which s
 ## Official plugins
 
 Rivetsoft's own plugins for the apps are here too. Each one's source is `plugins/ID`, its homepage is that
-folder, and each release an archive in `releases/`, never changed once it's on main. The check
+folder, its cover `covers/ID.png`, and each release an archive in `releases/`, never changed once it's on main. The check
 holds them to that: the newest release must hold exactly the folder's files, its `plugin.conf`
 must give the listing's version, name, description and `requires`, and every archive in
 `releases/` must be a listed release.

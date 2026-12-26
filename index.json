@@ -17,6 +17,7 @@
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/1password",
       "license": "MIT OR Apache-2.0",
       "official": true,
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/1password.png",
       "releases": [
         {
           "version": "0.1.1",
@@ -54,6 +55,7 @@
         "program": "rivet-bookmarks",
         "name": "Rivet Bookmarks"
       },
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/bookmarks.png",
       "releases": [
         {
           "version": "1.2",
@@ -91,6 +93,7 @@
         "program": "rivet-calendar",
         "name": "Rivet Calendar"
       },
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/calendar.png",
       "releases": [
         {
           "version": "1.2",
@@ -129,6 +132,7 @@
         "program": "python3",
         "name": "Python 3"
       },
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/apps/covers/case.png",
       "permissions": [
         "read",
         "write"
@@ -158,6 +162,7 @@
         "program": "rivet-color",
         "name": "Rivet Color"
       },
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/color.png",
       "releases": [
         {
           "version": "1.2",
@@ -195,6 +200,7 @@
         "program": "rivet-contacts",
         "name": "Rivet Contacts"
       },
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/contacts.png",
       "releases": [
         {
           "version": "1.2",
@@ -232,6 +238,7 @@
         "program": "rivet-edit",
         "name": "Rivet Edit"
       },
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/edit.png",
       "releases": [
         {
           "version": "1.2",
@@ -269,6 +276,7 @@
         "program": "rivet-ftp",
         "name": "Rivet FTP"
       },
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/ftp.png",
       "releases": [
         {
           "version": "1.2",
@@ -306,6 +314,7 @@
         "program": "rivet-mail",
         "name": "Rivet Mail"
       },
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/mail.png",
       "releases": [
         {
           "version": "1.2",
@@ -343,6 +352,7 @@
         "program": "rivet-notes",
         "name": "Rivet Notes"
       },
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/notes.png",
       "releases": [
         {
           "version": "1.2",
@@ -380,6 +390,7 @@
         "program": "rivet-recap",
         "name": "Rivet Recap"
       },
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/recap.png",
       "releases": [
         {
           "version": "1.2",

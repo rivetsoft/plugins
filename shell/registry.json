@@ -7,6 +7,7 @@
       "author": "Rivetsoft",
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/1password",
       "license": "MIT OR Apache-2.0",
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/1password.png",
       "releases": [
         {
           "version": "0.1.1",
@@ -29,6 +30,7 @@
       "author": "Rivetsoft",
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/bookmarks",
       "license": "MIT OR Apache-2.0",
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/bookmarks.png",
       "requires": {
         "program": "rivet-bookmarks",
         "name": "Rivet Bookmarks"
@@ -55,6 +57,7 @@
       "author": "Rivetsoft",
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/calendar",
       "license": "MIT OR Apache-2.0",
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/calendar.png",
       "requires": {
         "program": "rivet-calendar",
         "name": "Rivet Calendar"
@@ -81,6 +84,7 @@
       "author": "Rivetsoft",
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/color",
       "license": "MIT OR Apache-2.0",
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/color.png",
       "requires": {
         "program": "rivet-color",
         "name": "Rivet Color"
@@ -107,6 +111,7 @@
       "author": "Rivetsoft",
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/contacts",
       "license": "MIT OR Apache-2.0",
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/contacts.png",
       "requires": {
         "program": "rivet-contacts",
         "name": "Rivet Contacts"
@@ -133,6 +138,7 @@
       "author": "Rivetsoft",
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/edit",
       "license": "MIT OR Apache-2.0",
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/edit.png",
       "requires": {
         "program": "rivet-edit",
         "name": "Rivet Edit"
@@ -159,6 +165,7 @@
       "author": "Rivetsoft",
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/ftp",
       "license": "MIT OR Apache-2.0",
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/ftp.png",
       "requires": {
         "program": "rivet-ftp",
         "name": "Rivet FTP"
@@ -185,6 +192,7 @@
       "author": "Rivetsoft",
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/mail",
       "license": "MIT OR Apache-2.0",
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/mail.png",
       "requires": {
         "program": "rivet-mail",
         "name": "Rivet Mail"
@@ -211,6 +219,7 @@
       "author": "Rivetsoft",
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/notes",
       "license": "MIT OR Apache-2.0",
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/notes.png",
       "requires": {
         "program": "rivet-notes",
         "name": "Rivet Notes"
@@ -237,6 +246,7 @@
       "author": "Rivetsoft",
       "homepage": "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/recap",
       "license": "MIT OR Apache-2.0",
+      "cover": "https://raw.githubusercontent.com/rivetsoft/plugins/main/shell/covers/recap.png",
       "requires": {
         "program": "rivet-recap",
         "name": "Rivet Recap"

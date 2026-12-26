@@ -20,7 +20,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSyn
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { OFFICIAL_HOME, REPO_RAW, bytes, checkArchive, checkList, checkRevoked, isOfficial, readConf, revoked, v1Files } from "./lib/shell.mjs";
-import { marketProblems } from "./lib/market.mjs";
+import { coverProblems, marketProblems } from "./lib/market.mjs";
 
 const args = process.argv.slice(2);
 const offline = args.includes("--offline");
@@ -84,6 +84,20 @@ if (!local) {
 // The official plugins: their folders here, their listings, and their archives.
 const pluginsDir = join(root, "shell/plugins");
 const releasesDir = join(root, "shell/releases");
+const coversDir = join(root, "shell/covers");
+if (!local) {
+  // An official plugin's cover is shell/covers/ID.png, drawn by scripts/covers.mjs.
+  const covers = existsSync(coversDir) ? readdirSync(coversDir).filter((n) => !n.startsWith(".")) : [];
+  for (const [index, row] of list.plugins.entries()) {
+    if (!isOfficial(row)) continue;
+    const where = `plugins[${index}] (${row.id})`;
+    const want = `${REPO_RAW}shell/covers/${row.id}.png`;
+    if (typeof row.cover !== "string" || row.cover.trim() !== want) fail(where, `an official listing's cover must be ${want}`);
+    else if (!covers.includes(`${row.id}.png`)) fail(where, `shell/covers/${row.id}.png is missing: draw it with node scripts/covers.mjs ${row.id}`);
+    else for (const p of coverProblems(readFileSync(join(coversDir, `${row.id}.png`)), want)) fail(where, p);
+  }
+  for (const name of covers) if (!list.plugins.some((row) => isOfficial(row) && `${row.id}.png` === name)) fail(`shell/covers/${name}`, "no official listing uses this cover");
+}
 if (!local) {
   const folders = existsSync(pluginsDir) ? readdirSync(pluginsDir).filter((n) => !n.startsWith(".")) : [];
   const archives = existsSync(releasesDir) ? readdirSync(releasesDir).filter((n) => !n.startsWith(".")) : [];
@@ -158,6 +172,14 @@ if (!offline && list.plugins.length > 0) {
     // An official plugin that came with older shells keeps its id here.
     const official = !local && isOfficial(row);
     if (bundled.has(row.id) && !official) fail(where, "id is taken by a plugin that comes with Rivet Shell");
+    if (!official && typeof row.cover === "string") {
+      try {
+        const problems = coverProblems(await download(row.cover.trim()), row.cover);
+        if (problems.length) fail(where, problems.join("; "));
+      } catch (error) {
+        fail(where, `cover ${row.cover}: ${error.message}`);
+      }
+    }
     for (const [ri, release] of row.releases.entries()) {
       const at = `${where} releases[${ri}] ${release.version}`;
       try {

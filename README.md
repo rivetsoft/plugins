@@ -39,7 +39,7 @@ app: Get Plugins in the apps, Rivet Manager, and the [Marketplace](https://rivet
 on the website, which filters it by app. It has:
 
 - `format`: the index's own version, 1.
-- `plugins`: each listing as its list has it, with `list` (`apps` or `shell`, the list to change
+- `plugins`: each listing as its list has it, `cover` included, with `list` (`apps` or `shell`, the list to change
   it in), `apps` (the apps it's for: `notes`, `edit`, `files`, `softcore`, and `shell` for one from
   Rivet Shell's list) and `official`. Each release has its `version`, `download`, `sha256` and
   `api`, and `min_versions` and `below_versions` by app, so Rivet Shell's `min_version` is
@@ -55,6 +55,32 @@ node scripts/build-index.mjs
 The check fails a pull request whose `index.json` isn't what its lists make. The index isn't
 signed: a release is held to the SHA-256 its listing pins, and every change to a list is reviewed
 before it's merged. The lists stay as they are, so apps and shells that read them keep working.
+
+## Covers
+
+Every listing has a cover: the picture Get Plugins, Rivet Manager and the
+[Marketplace](https://rivetsoft.org/plugins/) show for a plugin. It's a PNG or WebP of exactly
+1280×720 pixels, at most 1 MiB, and that's all the check asks of it. Show your plugin doing its
+thing, in whatever style suits it.
+
+Rivet's official plugins all use one template, `scripts/covers.mjs`: the plugin's real screenshot
+on a card beside its name, the apps it's for and the Rivet mark, in each app's own colors. Their
+covers are `covers/ID.png` in each list's folder, drawn from the screenshots in
+`scripts/covers/shots` (`scripts/covers/official.json` says how each was taken):
+
+```sh
+node scripts/covers.mjs            # every official cover
+node scripts/covers.mjs notes      # just one
+```
+
+You're welcome to use it for yours. It puts your name where the Rivet mark goes:
+
+```sh
+node scripts/covers.mjs --shot shot.png --name "Word Count" --author "Your Name" --app edit --out cover.png
+```
+
+It needs Node and `rsvg-convert` (librsvg), and uses the fonts in `scripts/covers/fonts`, so it
+draws the same picture everywhere.
 
 ## License
 

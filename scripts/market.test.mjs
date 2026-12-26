@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkAppsList } from "./lib/apps.mjs";
 import { checkList } from "./lib/shell.mjs";
-import { marketConf, marketProblems, parseRange, semverOk } from "./lib/market.mjs";
+import { COVER, coverProblems, imageInfo, marketConf, marketProblems, parseRange, semverOk } from "./lib/market.mjs";
 
 const SUM = "a".repeat(64);
 const market = {
+  cover: "https://example.com/case.png",
   publisher: "rivetsoft",
   repository: "https://github.com/rivetsoft/plugins",
   icon: "https://example.com/case.svg",
@@ -83,4 +84,53 @@ test("a Shell listing's range is its min_version and below_version", () => {
   const opts = { newest: true, minKey: "min_version", belowKey: "below_version", shellApp: "shell" };
   assert.deepEqual(marketProblems(row, row.releases[0], "version=1.0.0\nexec=./w.sh\napp.shell=>=0.7.0, <1.0.0\napp.notes=>=9", opts), []);
   assert.match(marketProblems(row, row.releases[0], "version=1.0.0\nexec=./w.sh\napp.shell=>=0.8.0", opts).join("\n"), /app.shell/);
+});
+
+/** A PNG's header, with its size. */
+const png = (w, h, pad = 0) => {
+  const b = Buffer.alloc(33 + pad);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b, 0);
+  b.writeUInt32BE(13, 8);
+  b.write("IHDR", 12, "latin1");
+  b.writeUInt32BE(w, 16);
+  b.writeUInt32BE(h, 20);
+  return b;
+};
+/** A WebP's header (VP8X), with its size. */
+const webp = (w, h) => {
+  const b = Buffer.alloc(30);
+  b.write("RIFF", 0, "latin1");
+  b.writeUInt32LE(22, 4);
+  b.write("WEBPVP8X", 8, "latin1");
+  b.writeUIntLE(w - 1, 24, 3);
+  b.writeUIntLE(h - 1, 27, 3);
+  return b;
+};
+
+test("every listing has a cover, an https .png or .webp", () => {
+  const bad = (over) => checkAppsList({ plugins: [appsListing(over)] }).join("\n");
+  const none = appsListing();
+  delete none.cover;
+  assert.match(checkAppsList({ plugins: [none] }).join("\n"), /cover is required/);
+  const shell = { ...none, releases: [{ version: "1.1.0", download: "https://example.com/w.tar.gz", sha256: SUM }] };
+  delete shell.apps;
+  assert.match(checkList({ plugins: [shell] }).join("\n"), /cover is required/);
+  assert.match(bad({ cover: "http://example.com/c.png" }), /cover/);
+  assert.match(bad({ cover: "https://example.com/c.jpg" }), /cover/);
+  assert.match(bad({ cover: "" }), /cover/);
+  assert.deepEqual(checkAppsList({ plugins: [appsListing({ cover: "https://example.com/c.webp" })] }), []);
+  assert.match(bad({ cover: "file:///tmp/c.png" }), /cover/);
+  assert.deepEqual(checkAppsList({ plugins: [appsListing({ cover: "file:///tmp/c.png" })] }, { local: true }), []);
+});
+
+test("a cover's file: only its size, its type and its bytes are checked", () => {
+  assert.deepEqual(imageInfo(png(1280, 720)), { type: "png", width: 1280, height: 720 });
+  assert.deepEqual(imageInfo(webp(1280, 720)), { type: "webp", width: 1280, height: 720 });
+  assert.equal(imageInfo(Buffer.from("GIF89a and more bytes than that, really")), null);
+  assert.deepEqual(coverProblems(png(COVER.width, COVER.height), "https://example.com/c.png"), []);
+  assert.deepEqual(coverProblems(webp(COVER.width, COVER.height), "https://example.com/c.webp"), []);
+  assert.match(coverProblems(png(1920, 1080), "https://example.com/c.png").join(), /1920×1080; it must be 1280×720/);
+  assert.match(coverProblems(webp(1280, 720), "https://example.com/c.png").join(), /a WebP, but its address ends in \.png/);
+  assert.match(coverProblems(Buffer.from("<svg></svg>, which is no picture we take"), "https://example.com/c.png").join(), /isn't a PNG or a WebP/);
+  assert.match(coverProblems(png(1280, 720, COVER.maxBytes), "https://example.com/c.png").join(), /the limit is 1048576/);
 });
