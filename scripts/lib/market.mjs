@@ -141,12 +141,13 @@ export function imageInfo(b) {
 
 /** What's wrong with a cover's bytes, for the listing's address `url`: [] when it's fine. */
 export function coverProblems(bytes, url) {
-  if (bytes.length > COVER.maxBytes) return [`the cover is ${bytes.length} bytes; it's at most ${COVER.maxBytes} (1 MiB)`];
+  if (bytes.length > COVER.maxBytes) return [`the cover is ${bytes.length} bytes; the limit is ${COVER.maxBytes} (1 MiB)`];
   const info = imageInfo(bytes);
   if (!info) return ["the cover isn't a PNG or a WebP"];
   const out = [];
   const ext = url.trim().toLowerCase().endsWith(".webp") ? "webp" : "png";
-  if (info.type !== ext) out.push(`the cover is a ${info.type.toUpperCase()}, but its address ends in .${ext}`);
+  const named = { png: "PNG", webp: "WebP" };
+  if (info.type !== ext) out.push(`the cover is a ${named[info.type]}, but its address ends in .${ext}`);
   if (info.width !== COVER.width || info.height !== COVER.height) out.push(`the cover is ${info.width}×${info.height}; it must be ${COVER.width}×${COVER.height}`);
   return out;
 }

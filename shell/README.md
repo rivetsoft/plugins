@@ -59,7 +59,7 @@ Add your plugin to `registry.json` in a pull request:
 - `cover`: the picture Get Plugins, Rivet Manager and the
   [Marketplace](https://rivetsoft.org/plugins/) show for the plugin: a PNG or WebP of exactly
   1280×720 pixels, at most 1 MiB, at an `https` address that won't change. The check looks at its
-  size, type and bytes, and nothing else, so it can look however you like ([Covers](../README.md#covers)).
+  size, type and bytes, and nothing else, so it can look however you like (see [Covers](../README.md#covers)).
 - `requires` (optional): the app the plugin needs, when it's an app's plugin, as
   `{ "program": "rivet-ftp", "name": "Rivet FTP" }`. Rivet Shell 0.7 and later offer the plugin in
   Get Plugins only where that program is installed, and never run it without that program.

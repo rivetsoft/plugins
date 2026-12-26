@@ -92,11 +92,11 @@ if (!local) {
     if (!isOfficial(row)) continue;
     const where = `plugins[${index}] (${row.id})`;
     const want = `${REPO_RAW}shell/covers/${row.id}.png`;
-    if (typeof row.cover !== "string" || row.cover.trim() !== want) fail(where, `an official listing's cover is ${want}`);
+    if (typeof row.cover !== "string" || row.cover.trim() !== want) fail(where, `an official listing's cover must be ${want}`);
     else if (!covers.includes(`${row.id}.png`)) fail(where, `shell/covers/${row.id}.png is missing: draw it with node scripts/covers.mjs ${row.id}`);
     else for (const p of coverProblems(readFileSync(join(coversDir, `${row.id}.png`)), want)) fail(where, p);
   }
-  for (const name of covers) if (!list.plugins.some((row) => isOfficial(row) && `${row.id}.png` === name)) fail(`shell/covers/${name}`, "no official listing has it as its cover");
+  for (const name of covers) if (!list.plugins.some((row) => isOfficial(row) && `${row.id}.png` === name)) fail(`shell/covers/${name}`, "no official listing uses this cover");
 }
 if (!local) {
   const folders = existsSync(pluginsDir) ? readdirSync(pluginsDir).filter((n) => !n.startsWith(".")) : [];
