@@ -36,6 +36,7 @@ Add your plugin to `registry.json` in a pull request:
   "author": "Your Name",
   "homepage": "https://github.com/you/rivet-weather",
   "license": "MIT",
+  "cover": "https://github.com/you/rivet-weather/raw/main/cover.png",
   "releases": [
     {
       "version": "1.0",
@@ -55,6 +56,10 @@ Add your plugin to `registry.json` in a pull request:
 - `homepage`: an `https` address where the plugin's source can be read.
 - `license`: an open-source license, as its [SPDX id](https://spdx.org/licenses/) (`MIT`,
   `GPL-3.0-or-later`, `MIT OR Apache-2.0`). The check lists the ones it takes.
+- `cover`: the picture Get Plugins, Rivet Manager and the
+  [Marketplace](https://rivetsoft.org/plugins/) show for the plugin: a PNG or WebP of exactly
+  1280×720 pixels, at most 1 MiB, at an `https` address that won't change. The check looks at its
+  size, type and bytes, and nothing else, so it can look however you like ([Covers](../README.md#covers)).
 - `requires` (optional): the app the plugin needs, when it's an app's plugin, as
   `{ "program": "rivet-ftp", "name": "Rivet FTP" }`. Rivet Shell 0.7 and later offer the plugin in
   Get Plugins only where that program is installed, and never run it without that program.
@@ -80,7 +85,7 @@ don't read. A listing has nothing else.
 
 Rivet's own plugins (1Password, and the app plugins for Bookmarks, Calendar, Color, Contacts, Edit,
 FTP, Mail, Notes and Recap) came with Rivet Shell up to 0.6 and are listed here from 0.7. Each one's
-source is `plugins/ID`, its homepage that folder, and each release an archive in `releases/`,
+source is `plugins/ID`, its homepage that folder, its cover `covers/ID.png`, and each release an archive in `releases/`,
 made with `rivet plugin pack` and never changed once it's on main:
 
 ```sh

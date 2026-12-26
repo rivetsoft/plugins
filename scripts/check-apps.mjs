@@ -19,7 +19,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { REPO_RAW, bytes, checkArchive, checkRevoked, readConf, revoked } from "./lib/shell.mjs";
 import { OFFICIAL_HOME, checkAppsList, confProblems, isOfficial } from "./lib/apps.mjs";
-import { marketProblems } from "./lib/market.mjs";
+import { coverProblems, marketProblems } from "./lib/market.mjs";
 
 const args = process.argv.slice(2);
 const offline = args.includes("--offline");
@@ -66,6 +66,20 @@ if (existsSync(revokedFile) || !local) {
 // The official plugins: their folders here, their listings, and their archives.
 const pluginsDir = join(root, "apps/plugins");
 const releasesDir = join(root, "apps/releases");
+const coversDir = join(root, "apps/covers");
+if (!local) {
+  // An official plugin's cover is apps/covers/ID.png, drawn by scripts/covers.mjs.
+  const covers = existsSync(coversDir) ? readdirSync(coversDir).filter((n) => !n.startsWith(".")) : [];
+  for (const [index, row] of list.plugins.entries()) {
+    if (!isOfficial(row)) continue;
+    const where = `plugins[${index}] (${row.id})`;
+    const want = `${REPO_RAW}apps/covers/${row.id}.png`;
+    if (typeof row.cover !== "string" || row.cover.trim() !== want) fail(where, `an official listing's cover is ${want}`);
+    else if (!covers.includes(`${row.id}.png`)) fail(where, `apps/covers/${row.id}.png is missing: draw it with node scripts/covers.mjs ${row.id}`);
+    else for (const p of coverProblems(readFileSync(join(coversDir, `${row.id}.png`)), want)) fail(where, p);
+  }
+  for (const name of covers) if (!list.plugins.some((row) => isOfficial(row) && `${row.id}.png` === name)) fail(`apps/covers/${name}`, "no official listing has it as its cover");
+}
 if (!local) {
   const folders = existsSync(pluginsDir) ? readdirSync(pluginsDir).filter((n) => !n.startsWith(".")) : [];
   const archives = existsSync(releasesDir) ? readdirSync(releasesDir).filter((n) => !n.startsWith(".")) : [];
@@ -125,6 +139,14 @@ if (!offline) {
   for (const [index, row] of list.plugins.entries()) {
     const where = `plugins[${index}] (${row.id})`;
     const official = !local && isOfficial(row);
+    if (!official && typeof row.cover === "string") {
+      try {
+        const problems = coverProblems(await download(row.cover.trim()), row.cover);
+        if (problems.length) fail(where, problems.join("; "));
+      } catch (error) {
+        fail(where, `cover ${row.cover}: ${error.message}`);
+      }
+    }
     for (const [ri, release] of row.releases.entries()) {
       const at = `${where} releases[${ri}] ${release.version}`;
       try {

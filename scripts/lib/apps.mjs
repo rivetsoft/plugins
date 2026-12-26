@@ -153,7 +153,7 @@ export function checkAppsList(list, { local = false } = {}) {
     if (homepage && !homepage.startsWith("https://")) fail(where, "homepage must be an https address");
     const license = text(row, "license");
     if (license && !licenseOk(license)) fail(where, "license must be an OSI-approved SPDX id, or several joined with OR or AND");
-    checkMarketListing(row, (what) => fail(where, what));
+    checkMarketListing(row, (what) => fail(where, what), { local });
     if (!Array.isArray(row.releases) || row.releases.length === 0) return fail(where, "releases is required: at least one, newest first");
     const versions = new Set();
     let before = null;

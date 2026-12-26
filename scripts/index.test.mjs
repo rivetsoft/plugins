@@ -16,6 +16,7 @@ const appsRow = (over = {}) => ({
   homepage: "https://example.com/case",
   license: "MIT",
   apps: ["notes", "edit"],
+  cover: "https://example.com/case.png",
   permissions: ["read", "write"],
   screenshots: [{ url: "https://example.com/notes.png", caption: "In Notes" }],
   releases: [{ version: "1.1.0", download: "https://example.com/case-1.1.0.tar.gz", sha256: SUM.toUpperCase(), api: 2, min_versions: { notes: "0.8.0" }, below_versions: { notes: "2.0.0" } }],
@@ -29,6 +30,7 @@ const shellRow = (over = {}) => ({
   homepage: "https://github.com/rivetsoft/plugins/tree/main/shell/plugins/weather",
   license: "MIT",
   requires: { program: "rivet-notes", name: "Rivet Notes" },
+  cover: "https://example.com/weather.webp",
   releases: [
     { version: "1.1", download: "https://example.com/weather-1.1.tar.gz", sha256: SUM, min_version: "0.7.0", below_version: "1.0.0" },
     { version: "1.0", download: "https://example.com/weather-1.0.tar.gz", sha256: SUM },

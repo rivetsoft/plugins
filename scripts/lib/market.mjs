@@ -8,8 +8,8 @@
 //
 // It imports nothing, so shell.mjs and apps.mjs can both build on it.
 
-/** A listing's optional fields for a marketplace. */
-export const MARKET_KEYS = ["publisher", "repository", "icon", "screenshots", "categories", "tags", "permissions"];
+/** A listing's fields for a marketplace: every one optional but `cover`, which every listing has. */
+export const MARKET_KEYS = ["cover", "publisher", "repository", "icon", "screenshots", "categories", "tags", "permissions"];
 /** A release's optional fields for a marketplace (besides each list's upper bound on the app's version). */
 export const MARKET_RELEASE_KEYS = ["api", "signature"];
 export const CATEGORIES = ["writing", "code", "files", "appearance", "productivity", "integrations", "utilities"];
@@ -113,8 +113,48 @@ export function marketConf(body, id) {
   return { ...got, dropped };
 }
 
+/**
+ * A plugin's cover, the picture the marketplace, Get Plugins and Rivet Manager show for it: a PNG
+ * or a WebP of exactly this size, no bigger than this. Nothing else about it is checked.
+ */
+export const COVER = { width: 1280, height: 720, maxBytes: 1024 * 1024 };
+
+/** A cover's address: https (or file:// in a local list), ending in .png or .webp. */
+export const coverUrlOk = (v, local = false) => typeof v === "string" && (https(v) || (local && /^file:\/\/\S+$/.test(v.trim()))) && /\.(png|webp)$/i.test(v.trim());
+
+/** A PNG's or a WebP's type and size, from its header; null for anything else. */
+export function imageInfo(b) {
+  if (b.length >= 24 && b.readUInt32BE(0) === 0x89504e47 && b.readUInt32BE(4) === 0x0d0a1a0a && b.toString("latin1", 12, 16) === "IHDR") {
+    return { type: "png", width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  }
+  if (b.length >= 30 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") {
+    const chunk = b.toString("latin1", 12, 16);
+    if (chunk === "VP8X") return { type: "webp", width: 1 + b.readUIntLE(24, 3), height: 1 + b.readUIntLE(27, 3) };
+    if (chunk === "VP8 " && b[23] === 0x9d && b[24] === 0x01 && b[25] === 0x2a) return { type: "webp", width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
+    if (chunk === "VP8L" && b[20] === 0x2f) {
+      const bits = b.readUInt32LE(21);
+      return { type: "webp", width: 1 + (bits & 0x3fff), height: 1 + ((bits >> 14) & 0x3fff) };
+    }
+  }
+  return null;
+}
+
+/** What's wrong with a cover's bytes, for the listing's address `url`: [] when it's fine. */
+export function coverProblems(bytes, url) {
+  if (bytes.length > COVER.maxBytes) return [`the cover is ${bytes.length} bytes; it's at most ${COVER.maxBytes} (1 MiB)`];
+  const info = imageInfo(bytes);
+  if (!info) return ["the cover isn't a PNG or a WebP"];
+  const out = [];
+  const ext = url.trim().toLowerCase().endsWith(".webp") ? "webp" : "png";
+  if (info.type !== ext) out.push(`the cover is a ${info.type.toUpperCase()}, but its address ends in .${ext}`);
+  if (info.width !== COVER.width || info.height !== COVER.height) out.push(`the cover is ${info.width}×${info.height}; it must be ${COVER.width}×${COVER.height}`);
+  return out;
+}
+
 /** Check a listing's marketplace fields, without the network. */
-export function checkMarketListing(row, fail) {
+export function checkMarketListing(row, fail, { local = false } = {}) {
+  if (!("cover" in row)) fail(`cover is required: the https address of a ${COVER.width}×${COVER.height} PNG or WebP, at most 1 MiB`);
+  else if (!coverUrlOk(row.cover, local)) fail("cover is the https address of a .png or a .webp");
   if ("publisher" in row && !(typeof row.publisher === "string" && validId(row.publisher.trim()))) fail("publisher is who publishes it, as an id: small letters, digits, - and _");
   for (const key of ["repository", "icon"]) if (key in row && !https(row[key])) fail(`${key} must be an https address`);
   if ("icon" in row && https(row.icon) && !/\.(svg|png)$/.test(row.icon.trim())) fail("icon is an .svg or a .png");

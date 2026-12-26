@@ -1,0 +1,15 @@
+{
+  "plugins": [
+    { "list": "shell", "id": "1password", "apps": ["shell"], "shot": "scripts/covers/shots/1password.png", "crop": { "x": 238, "y": 95, "w": 630, "h": 510 }, "how": "1password.py with a stand-in op that lists sample items; the launcher, @1p" },
+    { "list": "shell", "id": "bookmarks", "apps": ["shell"], "shot": "scripts/covers/shots/bookmarks.png", "crop": { "x": 400, "y": 0, "w": 700, "h": 440 }, "how": "rivet-bookmarks shell-plugin on sample bookmarks; its menu" },
+    { "list": "shell", "id": "calendar", "apps": ["shell"], "shot": "scripts/covers/shots/calendar.png", "crop": { "x": 330, "y": 0, "w": 770, "h": 470 }, "how": "rivet-calendar shell-plugin on sample calendars; the panel calendar with its events" },
+    { "list": "shell", "id": "color", "apps": ["shell"], "shot": "scripts/covers/shots/color.png", "crop": { "x": 400, "y": 0, "w": 700, "h": 540 }, "how": "rivet-color shell-plugin on a sample history; its menu" },
+    { "list": "shell", "id": "contacts", "apps": ["shell"], "shot": "scripts/covers/shots/contacts.png", "crop": { "x": 240, "y": 96, "w": 630, "h": 500 }, "how": "rivet-contacts shell-plugin on a sample address book; the launcher, @contacts" },
+    { "list": "shell", "id": "edit", "apps": ["shell"], "shot": "scripts/covers/shots/edit.png", "crop": { "x": 400, "y": 0, "w": 700, "h": 400 }, "how": "rivet-edit shell-plugin on sample recent folders; its menu" },
+    { "list": "shell", "id": "ftp", "apps": ["shell"], "shot": "scripts/covers/shots/ftp.png", "crop": { "x": 400, "y": 0, "w": 700, "h": 360 }, "how": "rivet-ftp shell-plugin on sample connections; its menu" },
+    { "list": "shell", "id": "mail", "apps": ["shell"], "shot": "scripts/covers/shots/mail.png", "crop": { "x": 400, "y": 0, "w": 700, "h": 410 }, "how": "rivet-mail shell-plugin --sample; its menu" },
+    { "list": "shell", "id": "notes", "apps": ["shell"], "shot": "scripts/covers/shots/notes.png", "crop": { "x": 400, "y": 0, "w": 700, "h": 630 }, "how": "rivet-notes shell-plugin on a sample vault; its menu" },
+    { "list": "shell", "id": "recap", "apps": ["shell"], "shot": "scripts/covers/shots/recap.png", "crop": { "x": 400, "y": 0, "w": 700, "h": 260 }, "how": "rivet-recap shell-plugin; its menu" },
+    { "list": "apps", "id": "case", "apps": ["notes", "edit"], "shot": "scripts/covers/shots/case.png", "crop": { "x": 0, "y": 0, "w": 880, "h": 430 }, "how": "rivet-notes --screenshot with the plugin on; Quick Actions, case" }
+  ]
+}

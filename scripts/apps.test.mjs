@@ -18,6 +18,7 @@ const listing = (over = {}) => ({
   homepage: "https://example.com/case",
   license: "MIT",
   apps: ["notes", "edit"],
+  cover: "https://example.com/case.png",
   releases: [{ version: "1.1", download: "https://example.com/case-1.1.tar.gz", sha256: SUM, min_versions: { notes: "0.8.0" } }, { version: "1.0", download: "https://example.com/case-1.0.tar.gz", sha256: SUM }],
   ...over,
 });
@@ -79,6 +80,17 @@ test("a plugin.conf must match its listing", () => {
   assert.ok(confProblems(conf.replace("notes,edit", "notes,mail"), ["notes"]).some((p) => p.includes("mail")));
 });
 
+/** A cover's header alone: a PNG of that size, which is all the check reads. */
+const coverFile = (dir, name, w, h) => {
+  const b = Buffer.alloc(33);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).copy(b, 0);
+  b.write("IHDR", 12, "latin1");
+  b.writeUInt32BE(w, 16);
+  b.writeUInt32BE(h, 20);
+  writeFileSync(join(dir, name), b);
+  return pathToFileURL(join(dir, name)).href;
+};
+
 test("the check reads a list of an author's own, with its archive", () => {
   const dir = mkdtempSync(join(tmpdir(), "rivet-apps-check-"));
   try {
@@ -88,8 +100,9 @@ test("the check reads a list of an author's own, with its archive", () => {
     const archive = join(dir, "case-1.0.tar.gz");
     execFileSync("tar", ["-czf", archive, "-C", dir, "case"]);
     const sha256 = createHash("sha256").update(readFileSync(archive)).digest("hex");
-    const run = (rel) => {
-      writeFileSync(join(dir, "registry.json"), JSON.stringify({ plugins: [listing({ releases: [rel] })] }));
+    const cover = coverFile(dir, "cover.png", 1280, 720);
+    const run = (rel, over = { cover }) => {
+      writeFileSync(join(dir, "registry.json"), JSON.stringify({ plugins: [listing({ releases: [rel], ...over })] }));
       return spawnSync(process.execPath, [new URL("./check-apps.mjs", import.meta.url).pathname, "--local", join(dir, "registry.json")], { encoding: "utf8" });
     };
     const good = run({ version: "1.0", download: pathToFileURL(archive).href, sha256 });
@@ -99,6 +112,8 @@ test("the check reads a list of an author's own, with its archive", () => {
     assert.match(wrong.stderr, /SHA-256/);
     const later = run({ version: "1.1", download: pathToFileURL(archive).href, sha256 });
     assert.match(later.stderr, /version=1.0/);
+    const small = run({ version: "1.0", download: pathToFileURL(archive).href, sha256 }, { cover: coverFile(dir, "small.png", 640, 360) });
+    assert.match(small.stderr, /640×360; it must be 1280×720/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
