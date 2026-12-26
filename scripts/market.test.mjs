@@ -132,5 +132,5 @@ test("a cover's file: only its size, its type and its bytes are checked", () => 
   assert.match(coverProblems(png(1920, 1080), "https://example.com/c.png").join(), /1920×1080; it must be 1280×720/);
   assert.match(coverProblems(webp(1280, 720), "https://example.com/c.png").join(), /a WebP, but its address ends in \.png/);
   assert.match(coverProblems(Buffer.from("<svg></svg>, which is no picture we take"), "https://example.com/c.png").join(), /isn't a PNG or a WebP/);
-  assert.match(coverProblems(png(1280, 720, COVER.maxBytes), "https://example.com/c.png").join(), /at most/);
+  assert.match(coverProblems(png(1280, 720, COVER.maxBytes), "https://example.com/c.png").join(), /the limit is 1048576/);
 });
